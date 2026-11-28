@@ -368,6 +368,17 @@ palettes: [
   { id: "lavender_sand",    label: "Lavender & sand",   text: "soft lavender tones balanced with warm sandy neutrals" }
 ],
 
+eyeContact: [
+  { id: "gaze_none",     label: "No gaze preference",   text: "" },
+  { id: "gaze_direct",   label: "Direct eye contact",   text: "direct eye contact with the viewer" },
+  { id: "gaze_soft",     label: "Soft eye contact",     text: "soft gentle eye contact with the viewer" },
+  { id: "gaze_intense",  label: "Intense eye contact",  text: "intense unwavering eye contact with the viewer" },
+  { id: "gaze_past",     label: "Gaze past the viewer", text: "gaze directed past the viewer into the distance" },
+  { id: "gaze_lowered",  label: "Lowered eyes",         text: "eyes lowered, gaze cast downward" },
+  { id: "gaze_lens",     label: "Gaze into camera lens", text: "gaze locked into the camera lens" },
+  { id: "gaze_reflected",label: "Viewer in eyes",       text: "the viewer reflected in the eyes" }
+],
+
 
     // merged: old + new negatives
     negative: [
@@ -750,6 +761,12 @@ palettes: [
       </div>
 
       <div class="pf-row">
+        <label for="pf-eye-contact"><strong>11. Eye contact</strong></label>
+        <select id="pf-eye-contact"></select>
+        <button type="button" class="pf-mini" data-pf-rand="eye-contact">🎲</button>
+      </div>
+
+      <div class="pf-row">
         <label for="pf-usertext"><strong>Optional: add your own text</strong></label>
         <input
           type="text"
@@ -824,6 +841,7 @@ palettes: [
       getText("pf-detail",     PF.details),
       getText("pf-palette",    PF.palettes),
       getText("pf-expression", PF.expressions),
+      getText("pf-eye-contact", PF.eyeContact),
       getText("pf-mood",       PF.moods)
     ].filter(Boolean);
 
@@ -867,7 +885,8 @@ palettes: [
       lighting:   PF.lighting,
       expression: PF.expressions,
       outfit:     PF.outfits,
-      palette:    PF.palettes
+      palette:    PF.palettes,
+      "eye-contact": PF.eyeContact
     };
 
     const happyOn = !!($("pf-happy-switch") && $("pf-happy-switch").checked);
@@ -876,6 +895,12 @@ palettes: [
       const el   = $("pf-" + type);
       const list = map[type];
       if (!el || !list || !list.length) return;
+
+      // Eye contact is optional: global randomize keeps the current choice.
+      if (type === "eye-contact") {
+        if (!list.some(x => x.id === el.value)) el.value = "gaze_none";
+        return;
+      }
 
       if (type === "mood" && happyOn) {
         // Happy mode locks mood
@@ -952,7 +977,8 @@ if (neutralSwitch) {
           lighting:   PF.lighting,
           expression: PF.expressions,
           outfit:     PF.outfits,
-          palette:    PF.palettes
+          palette:    PF.palettes,
+          "eye-contact": PF.eyeContact
         };
 
         const el   = $("pf-" + type);
@@ -1351,6 +1377,8 @@ if (neutralSwitch) {
       "Strobe / flickering","Deep shadow with motivated fill","Volumetric god rays"
     ],
 
+    eyeContact: PF.eyeContact,
+
     storyTemplates: {
       action: [
         { arc: "The Drop", beats: ["Wide shot: protagonist lands in hostile territory","Close-up: eyes lock on objective","Tracking: sprint through chaos","Slow-mo: final strike","Wide pull-back: aftermath silence"] },
@@ -1455,6 +1483,12 @@ if (neutralSwitch) {
         <select id="ms-duration"></select>
       </div>
 
+      <div class="pf-row">
+        <label for="ms-eye-contact"><strong>Eye contact</strong></label>
+        <select id="ms-eye-contact"></select>
+        <button type="button" class="pf-mini" data-ms-rand="eye-contact">🎲</button>
+      </div>
+
       <div class="pf-actions" style="margin-top:10px;">
         <button type="button" id="ms-quick3x5" class="pf-mini" style="background:#6366f1;color:#fff;">⚡ Quick 3×5s</button>
         <button type="button" id="ms-rand-all" class="pf-mini">🎲 Randomize all</button>
@@ -1485,8 +1519,9 @@ if (neutralSwitch) {
      MOVIE STORYLINE GENERATOR – SCENE GENERATION
      ========================================================= */
 
-  function generateScenes(count, genreId, durationSec, premise) {
+  function generateScenes(count, genreId, durationSec, premise, eyeContactId) {
     const genre = MS.genres.find(g => g.id === genreId) || MS.genres[0];
+    const eyeContact = MS.eyeContact.find(x => x.id === eyeContactId) || MS.eyeContact[0];
     const scenes = [];
 
     for (let i = 0; i < count; i++) {
@@ -1506,6 +1541,7 @@ if (neutralSwitch) {
         "film grain, anamorphic lens, 2.39:1 aspect ratio",
         "high detail, cinematic color grading"
       ];
+      if (eyeContact.text) promptParts.push(eyeContact.text);
 
       const scene = {
         number: i + 1,
@@ -1518,6 +1554,7 @@ if (neutralSwitch) {
         duration: durationSec,
         transition: transIn,
         moodEmojis: getMoodEmoji(mood),
+        eyeContact: eyeContact.label,
         chainImage: null
       };
       scenes.push(scene);
@@ -1576,7 +1613,7 @@ if (neutralSwitch) {
             <span title="${s.mood}">${s.moodEmojis}</span>
           </div>
           <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;">
-            📷 ${s.camera} &nbsp;|&nbsp; 💡 ${s.lighting} &nbsp;|&nbsp; 🎭 ${s.mood} &nbsp;|&nbsp; ✂️ ${s.transition}
+            📷 ${s.camera} &nbsp;|&nbsp; 💡 ${s.lighting} &nbsp;|&nbsp; 🎭 ${s.mood} &nbsp;|&nbsp; ✂️ ${s.transition}${s.eyeContact && s.eyeContact !== "No gaze preference" ? ` &nbsp;|&nbsp; 👁️ ${s.eyeContact}` : ''}
           </div>
           <textarea readonly rows="3" style="width:100%;background:#050810;color:#e5e7eb;border:1px solid #1f2937;border-radius:4px;padding:6px;font-size:0.78rem;font-family:monospace;resize:vertical;">${s.prompt}</textarea>
           <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
@@ -1709,6 +1746,9 @@ if (neutralSwitch) {
         if (type === "genre") {
           const el = $("ms-genre");
           if (el) el.value = rand(MS.genres).id;
+        } else if (type === "eye-contact") {
+          const el = $("ms-eye-contact");
+          if (el) el.value = rand(MS.eyeContact).id;
         }
       });
     });
@@ -1718,7 +1758,9 @@ if (neutralSwitch) {
     if (quickBtn) quickBtn.addEventListener("click", () => {
       const genre = $("ms-genre") ? $("ms-genre").value : "sci_fi";
       const premise = $("ms-premise") ? $("ms-premise").value.trim() : "";
-      const scenes = generateScenes(3, genre, 5, premise);
+      const eyeEl = $("ms-eye-contact");
+      const eyeId = eyeEl ? eyeEl.value : "gaze_none";
+      const scenes = generateScenes(3, genre, 5, premise, eyeId);
       renderScenes(scenes);
       window._msScenes = scenes;
       showToast("Quick 3×5s storyline generated!");
@@ -1733,6 +1775,8 @@ if (neutralSwitch) {
       if (scenesEl) scenesEl.value = ["3","4","5"][Math.floor(Math.random()*3)];
       const durEl = $("ms-duration");
       if (durEl) durEl.value = rand(MS.durations).id;
+      const eyeEl = $("ms-eye-contact");
+      if (eyeEl && !MS.eyeContact.some(x => x.id === eyeEl.value)) eyeEl.value = "gaze_none";
     });
 
     // Generate
@@ -1743,7 +1787,9 @@ if (neutralSwitch) {
       const durId   = $("ms-duration") ? $("ms-duration").value : "5s";
       const durObj  = MS.durations.find(d => d.id === durId) || MS.durations[1];
       const premise = $("ms-premise") ? $("ms-premise").value.trim() : "";
-      const scenes  = generateScenes(count, genre, durObj.seconds, premise);
+      const eyeEl   = $("ms-eye-contact");
+      const eyeId   = eyeEl ? eyeEl.value : "gaze_none";
+      const scenes  = generateScenes(count, genre, durObj.seconds, premise, eyeId);
       renderScenes(scenes);
       window._msScenes = scenes;
     });
@@ -1756,17 +1802,21 @@ if (neutralSwitch) {
       const template = rand(templates);
       const durId = $("ms-duration") ? $("ms-duration").value : "5s";
       const durObj = MS.durations.find(d => d.id === durId) || MS.durations[1];
+      const eyeEl = $("ms-eye-contact");
+      const eyeContact = MS.eyeContact.find(x => x.id === (eyeEl ? eyeEl.value : "gaze_none")) || MS.eyeContact[0];
+      const gazeText = eyeContact.text ? `, ${eyeContact.text}` : "";
 
       const scenes = template.beats.map((beat, i) => ({
         number: i + 1,
         title: `${template.arc} - Beat ${i + 1}`,
-        prompt: `${beat}. ${rand(MS.genres.find(g=>g.id===genreId).keywords)} style, ${rand(MS.cameras).text}, ${rand(MS.lighting).toLowerCase()} lighting, film grain, anamorphic lens, 2.39:1 aspect ratio, high detail`,
+        prompt: `${beat}. ${rand(MS.genres.find(g=>g.id===genreId).keywords)} style, ${rand(MS.cameras).text}, ${rand(MS.lighting).toLowerCase()} lighting, film grain, anamorphic lens, 2.39:1 aspect ratio, high detail${gazeText}`,
         camera: rand(MS.cameras).label,
         mood: rand(MS.moods),
         lighting: rand(MS.lighting),
         duration: durObj.seconds,
         transition: i === 0 ? "Opening" : rand(MS.transitions),
-        moodEmojis: getMoodEmoji(rand(MS.moods))
+        moodEmojis: getMoodEmoji(rand(MS.moods)),
+        eyeContact: eyeContact.label
       }));
 
       renderScenes(scenes);
@@ -1822,6 +1872,9 @@ if (neutralSwitch) {
     fillSelect("pf-expression", PF.expressions);
     fillSelect("pf-outfit",     PF.outfits);
     fillSelect("pf-palette",    PF.palettes);
+    fillSelect("pf-eye-contact", PF.eyeContact);
+    const pfEye = $("pf-eye-contact");
+    if (pfEye) pfEye.value = "gaze_none";
 
     buildPrompt();
     attachEvents();
@@ -1844,6 +1897,9 @@ if (neutralSwitch) {
     buildMSUI();
     fillSelect("ms-genre",    MS.genres);
     fillSelect("ms-duration", MS.durations);
+    fillSelect("ms-eye-contact", MS.eyeContact);
+    const msEye = $("ms-eye-contact");
+    if (msEye) msEye.value = "gaze_none";
     attachMSEvents();
   }
 
