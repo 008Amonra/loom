@@ -205,9 +205,13 @@
   @media(max-width:640px){.baid{top:8px}.baid-burst{width:48px;height:48px}.baid-burst .burst-txt{font-size:.6rem}.baid-name{display:none}.baid-strip{padding:6px 14px 6px 13px}.baid-arrow{font-size:1rem}}
   /* Prompt Forge artwork rotation */
   .pf-art{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;margin:10px 0 12px;background:#050810}
-  .pf-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(8px);transform:scale(1.04);transition:opacity 1.2s ease,filter 1.2s ease,transform 15s linear}
-  .pf-art img.is-active{opacity:1;filter:blur(0);animation:pfZoom 15s linear forwards}
+  .pf-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(8px);transform:scale(1.04);transition:opacity 1.2s ease,filter 1.2s ease,transform 5s linear}
+  .pf-art img.is-active{opacity:1;filter:blur(0);animation:pfZoom 5s linear forwards}
   @keyframes pfZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .pf-audio{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid rgba(0,255,136,.45);border-radius:20px;background:rgba(0,0,0,.62);color:#cfd8e3;font:11px/1.2 system-ui,sans-serif;letter-spacing:.4px;cursor:pointer;backdrop-filter:blur(4px)}
+  .pf-audio:hover,.pf-audio:focus-visible{border-color:#00ff88;color:#00ff88;outline:none}
+  .pf-audio[aria-pressed="true"]{border-color:#00ff88;color:#00ff88;background:rgba(0,24,12,.82)}
+  .pf-audio .pf-audio-icon{font-size:14px;line-height:1}
   @media(prefers-reduced-motion:reduce){.pf-art img{transition:none;animation:none;filter:none;transform:none}}
   /* Prompt Forge local image drop point */
   .pf-drop{margin:0 0 10px;padding:12px 14px;border:1px dashed #00ff88;border-radius:10px;background:rgba(0,255,136,.04);color:#b8b8c8;text-align:center;cursor:pointer;transition:background .2s,border-color .2s}
@@ -318,15 +322,25 @@
   <div style="position:absolute;top:10px;right:14px;font-size:0.7rem;letter-spacing:2px;color:#00ff88;border:1px solid #00ff88;border-radius:20px;padding:3px 10px">★ DAILY</div>
   <div style="font-size:2.2rem;margin-bottom:4px">🎬</div>
   <h2 style="margin-top:0;color:#00ff88">TSG Prompt Forge</h2>
-  <div class="pf-art" aria-label="Prompt Forge artwork, rotating every 15 seconds">
-    <img class="is-active" src="assets/promptforge-01.jpg" alt="Prompt Forge artwork 1 of 7" />
-    <img src="assets/promptforge-02.jpg" alt="Prompt Forge artwork 2 of 7" />
-    <img src="assets/promptforge-03.jpg" alt="Prompt Forge artwork 3 of 7" />
-    <img src="assets/promptforge-04.jpg" alt="Prompt Forge artwork 4 of 7" />
-    <img src="assets/promptforge-05.jpg" alt="Prompt Forge artwork 5 of 7" />
-    <img src="assets/promptforge-06.jpg" alt="Prompt Forge artwork 6 of 7" />
-    <img src="assets/promptforge-07.webp" alt="Prompt Forge artwork 7 of 7" />
+  <div class="pf-art" aria-label="Prompt Forge artwork, rotating every 5 seconds">
+    <img class="is-active" src="assets/promptforge-01.jpg" alt="Prompt Forge artwork 1 of 13" />
+    <img src="assets/promptforge-02.jpg" alt="Prompt Forge artwork 2 of 13" />
+    <img src="assets/promptforge-03.jpg" alt="Prompt Forge artwork 3 of 13" />
+    <img src="assets/promptforge-04.jpg" alt="Prompt Forge artwork 4 of 13" />
+    <img src="assets/promptforge-05.jpg" alt="Prompt Forge artwork 5 of 13" />
+    <img src="assets/promptforge-06.jpg" alt="Prompt Forge artwork 6 of 13" />
+    <img src="assets/promptforge-07.webp" alt="Prompt Forge artwork 7 of 13" />
+    <img src="assets/promptforge-08.webp" alt="Prompt Forge artwork 8 of 13" />
+    <img src="assets/promptforge-09.webp" alt="Prompt Forge artwork 9 of 13" />
+    <img src="assets/promptforge-10.webp" alt="Prompt Forge artwork 10 of 13" />
+    <img src="assets/promptforge-11.webp" alt="Prompt Forge artwork 11 of 13" />
+    <img src="assets/promptforge-12.webp" alt="Prompt Forge artwork 12 of 13" />
+    <img src="assets/promptforge-13.webp" alt="Prompt Forge artwork 13 of 13" />
+    <button class="pf-audio" id="pfAudio" type="button" aria-pressed="false" aria-label="Play the 48 second ambient track made with loom's assistance">
+      <span class="pf-audio-icon" aria-hidden="true">🔈</span><span>made with loom's assistance</span>
+    </button>
   </div>
+  <audio id="pfTrack" src="assets/loom-ambient.mp3" loop preload="none"></audio>
   <div class="pf-drop" id="pfDrop" role="button" tabindex="0" aria-label="Drop an image here to optimize it in your browser">
     <strong>Drop an image here</strong>
     <span>or click to choose a file</span>
@@ -1784,7 +1798,7 @@ renderBars(PATTERNS[0]());
 </script>
 
 <script>
-/* Rotate the Prompt Forge artwork every 15 seconds. Slides are re-read so dropped images join in. */
+/* Rotate the Prompt Forge artwork every 5 seconds. Slides are re-read so dropped images join in. */
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   setInterval(function () {
@@ -1796,7 +1810,33 @@ renderBars(PATTERNS[0]());
     var index = active ? Array.prototype.indexOf.call(slides, active) : -1;
     if (slides[index]) slides[index].classList.remove('is-active');
     slides[(index + 1 + slides.length) % slides.length].classList.add('is-active');
-  }, 15000);
+  }, 5000);
+})();
+
+/* Speaker button for the 48 second build, made with loom's assistance */
+(function () {
+  var btn = document.getElementById('pfAudio');
+  var track = document.getElementById('pfTrack');
+  if (!btn || !track) return;
+  var icon = btn.querySelector('.pf-audio-icon');
+  function sync() {
+    var on = !track.paused;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = on ? 'Pause the track' : 'Play the 48 second track';
+    if (icon) icon.textContent = on ? '\ud83d\udd0a' : '\ud83d\udd08';
+  }
+  btn.addEventListener('click', function () {
+    if (track.paused) {
+      var p = track.play();
+      if (p && p.catch) p.catch(function () {});
+    } else {
+      track.pause();
+    }
+  });
+  track.addEventListener('play', sync);
+  track.addEventListener('pause', sync);
+  track.addEventListener('ended', sync);
+  sync();
 })();
 
 /* Drop zone: resize, compress, rename and preview entirely in the browser */
