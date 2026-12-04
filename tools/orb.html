@@ -256,12 +256,28 @@
     background:rgba(255,93,93,.16);border:1px solid var(--warn);color:var(--warn);
     padding:9px 18px;font-size:.68rem;letter-spacing:1px;border-radius:6px;display:none}
 
+  /* CALM MODE: after a few idle seconds all ambient motion stops. Any touch wakes it. */
+  body.calm #orb::before,
+  body.calm #orb::after,
+  body.calm #orb .plasma,
+  body.calm #orb .plasma::after,
+  body.calm .ring1,body.calm .ring2,body.calm .ring3,body.calm .ring4,
+  body.calm .sat,
+  body.calm .ccBody,
+  body.calm .ball.win{animation-play-state:paused}
+
   @media(max-width:760px){
     #panel{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:180px;width:min(94vw,320px)}
     #orb{width:270px;height:270px}
+    /* keep the rings inside a phone screen */
+    #orbWrap{transform:translate(-50%,-52%) scale(.8)}
     #orbHint{top:calc(50% + 200px)}#energyBar{top:calc(50% + 230px);width:240px}
     .ring1{width:390px;height:390px;margin:-195px 0 0 -195px}
     #tray{bottom:150px}#ticker{display:none}#sensor{display:none}#support{display:none}
+  }
+  @media(max-width:400px){
+    #orbWrap{transform:translate(-50%,-52%) scale(.72)}
+    #orbHint{top:calc(50% + 185px)}#energyBar{top:calc(50% + 214px);width:210px}
   }
 </style>
 </head>
@@ -627,7 +643,7 @@ document.getElementById('shakeBtn').onclick=()=>{
 document.getElementById('clearBtn').onclick=()=>{tray.innerHTML='';sel('—');blip(320,.1)};
 
 /* spin loop */
-setInterval(()=>{spin=(spin+spinV)%360;spinV*=.93;orb.style.transform=`rotateX(30deg) rotate(${spin}deg)`;},30);
+setInterval(()=>{if(calm)return;spin=(spin+spinV)%360;spinV*=.93;orb.style.transform=`rotateX(30deg) rotate(${spin}deg)`;},30);
 
 /* ================= POOL ================= */
 function parsed(){
@@ -910,8 +926,39 @@ setInterval(()=>{const d=new Date();
   document.getElementById('clock').getElementsByClassName('d')[0].textContent=['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
   document.getElementById('clock').childNodes[2].nodeValue='SYS '+[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');},1000);
 
+/* ================= CALM MODE ================= */
+/* Ambient motion stops after a few idle seconds. A touch, key or wheel wakes it. */
+const CALM_MS=6000;
+const calmQuery=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+let calm=false,calmTimer=null;
+
+function setCalm(on){
+  if(calm===on)return;
+  calm=on;
+  document.body.classList.toggle('calm',on);
+}
+function calmWake(){
+  if(calmQuery.matches)return;
+  clearTimeout(calmTimer);
+  setCalm(false);
+  calmTimer=setTimeout(function(){setCalm(true);},CALM_MS);
+}
+if(calmQuery.matches)setCalm(true);
+else calmTimer=setTimeout(function(){setCalm(true);},CALM_MS);
+
+['pointerdown','pointermove','touchstart','keydown','wheel'].forEach(function(ev){
+  document.addEventListener(ev,calmWake,{passive:true,capture:true});
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){clearTimeout(calmTimer);setCalm(true);}
+  else calmWake();
+});
+
 /* ================= RENDER LOOP ================= */
-let t=0;(function loop(){t+=.016;bgDraw(t);fxDraw();if(typeof ccFX==='function')ccFX();requestAnimationFrame(loop);})();
+let t=0;(function loop(){
+  if(!calm&&!document.hidden){t+=.016;bgDraw(t);fxDraw();if(typeof ccFX==='function')ccFX();}
+  requestAnimationFrame(loop);
+})();
 </script>
 
 <!-- ============ CLOUD CONCIERGE (3D service clouds + drawer) ============ -->
