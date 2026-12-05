@@ -205,8 +205,8 @@
   @media(max-width:640px){.baid{top:8px}.baid-burst{width:48px;height:48px}.baid-burst .burst-txt{font-size:.6rem}.baid-name{display:none}.baid-strip{padding:6px 14px 6px 13px}.baid-arrow{font-size:1rem}}
   /* Prompt Forge artwork rotation */
   .pf-art{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;margin:10px 0 12px;background:#050810}
-  .pf-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(8px);transform:scale(1.04);transition:opacity 1.2s ease,filter 1.2s ease,transform 5s linear}
-  .pf-art img.is-active{opacity:1;filter:blur(0);animation:pfZoom 5s linear forwards}
+  .pf-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(8px);transform:scale(1.04);transition:opacity 1.2s ease,filter 1.2s ease,transform 15s linear}
+  .pf-art img.is-active{opacity:1;filter:blur(0);animation:pfZoom 15s linear forwards}
   @keyframes pfZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
   .pf-audio{position:absolute;left:8px;bottom:8px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid rgba(0,255,136,.45);border-radius:20px;background:rgba(0,0,0,.62);color:#cfd8e3;font:11px/1.2 system-ui,sans-serif;letter-spacing:.4px;cursor:pointer;backdrop-filter:blur(4px)}
   .pf-audio:hover,.pf-audio:focus-visible{border-color:#00ff88;color:#00ff88;outline:none}
@@ -322,7 +322,7 @@
   <div style="position:absolute;top:10px;right:14px;font-size:0.7rem;letter-spacing:2px;color:#00ff88;border:1px solid #00ff88;border-radius:20px;padding:3px 10px">★ DAILY</div>
   <div style="font-size:2.2rem;margin-bottom:4px">🎬</div>
   <h2 style="margin-top:0;color:#00ff88">TSG Prompt Forge</h2>
-  <div class="pf-art" aria-label="Prompt Forge artwork, rotating every 5 seconds">
+  <div class="pf-art" aria-label="Prompt Forge artwork, rotating every 15 seconds">
     <img class="is-active" src="assets/promptforge-01.jpg" alt="Prompt Forge artwork 1 of 13" />
     <img src="assets/promptforge-02.jpg" alt="Prompt Forge artwork 2 of 13" />
     <img src="assets/promptforge-03.jpg" alt="Prompt Forge artwork 3 of 13" />
@@ -1796,7 +1796,7 @@ renderBars(PATTERNS[0]());
 </script>
 
 <script>
-/* Rotate the Prompt Forge artwork every 5 seconds. Slides are re-read so dropped images join in. */
+/* Rotate the Prompt Forge artwork every 15 seconds. Slides are re-read so dropped images join in. */
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   setInterval(function () {
@@ -1808,7 +1808,7 @@ renderBars(PATTERNS[0]());
     var index = active ? Array.prototype.indexOf.call(slides, active) : -1;
     if (slides[index]) slides[index].classList.remove('is-active');
     slides[(index + 1 + slides.length) % slides.length].classList.add('is-active');
-  }, 5000);
+  }, 15000);
 })();
 
 /* Speaker button for the 48 second build, made with loom's assistance */
