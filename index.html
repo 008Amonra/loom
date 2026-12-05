@@ -182,7 +182,7 @@
   .sparkle{position:absolute;width:4px;height:4px;border-radius:50%;pointer-events:none;animation:sparkleFloat 2s ease-out infinite}
   @keyframes sparkleFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(0)}}
 
-  .baid{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:200;text-decoration:none;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.5));animation:baidPop .5s cubic-bezier(.25,1.4,.35,1) both}
+  .baid{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:200;text-decoration:none;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.5));animation:baidPop .5s cubic-bezier(.25,1.4,.35,1) both}
   .baid-assembly{display:flex;align-items:center;gap:8px;transform:rotate(-3deg) scale(1);transition:transform .2s}
   .baid:hover .baid-assembly{transform:rotate(-3deg) scale(1.07)}
   .baid-burst{position:relative;width:64px;height:64px;flex-shrink:0;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35))}
@@ -214,10 +214,10 @@
   .pf-audio .pf-audio-icon{font-size:14px;line-height:1}
   @media(prefers-reduced-motion:reduce){.pf-art img{transition:none;animation:none;filter:none;transform:none}}
   /* Prompt Forge local image drop point */
-  .pf-drop{margin:0 0 10px;padding:12px 14px;border:1px dashed #00ff88;border-radius:10px;background:rgba(0,255,136,.04);color:#b8b8c8;text-align:center;cursor:pointer;transition:background .2s,border-color .2s}
-  .pf-drop:hover,.pf-drop.dragover{background:rgba(0,255,136,.12);color:#00ff88}
-  .pf-drop strong{display:block;color:#00ff88;font-size:.9rem;letter-spacing:.5px}
-  .pf-drop small{display:block;font-size:.75rem;color:#777;margin-top:4px}
+  .pf-drop{position:absolute;inset:0;z-index:1;margin:0;padding:0;border:0;background:transparent;transition:background .2s,box-shadow .2s}
+  .pf-drop.dragover{background:rgba(0,255,136,.10);box-shadow:inset 0 0 0 2px rgba(0,255,136,.55)}
+  .pf-dot{position:absolute;right:10px;bottom:10px;width:20px;height:20px;padding:0;border:1px solid rgba(0,255,136,.35);border-radius:50%;background:rgba(0,255,136,.12);cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s}
+  .pf-dot:hover,.pf-dot:focus-visible{background:#00ff88;border-color:#00ff88;box-shadow:0 0 12px rgba(0,255,136,.55);outline:none}
   .pf-drop-result{margin:0 0 12px;padding:10px;border:1px solid #2a4a3a;border-radius:10px;background:rgba(0,0,0,.25)}
   .pf-drop-result img{display:block;width:100%;max-height:280px;object-fit:contain;border-radius:6px;background:#050810}
   .pf-drop-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.75rem;color:#888;margin:8px 0}
@@ -339,14 +339,12 @@
     <button class="pf-audio" id="pfAudio" type="button" aria-pressed="false" aria-label="Play the 48 second ambient track made with loom's assistance">
       <span class="pf-audio-icon" aria-hidden="true">🔈</span><span>made with loom's assistance</span>
     </button>
+    <div class="pf-drop" id="pfDrop">
+      <button class="pf-dot" id="pfDropBtn" type="button" aria-label="Optimize an image locally, nothing is uploaded" title="Optimize an image locally"></button>
+      <input type="file" id="pfDropInput" accept="image/*" hidden />
+    </div>
   </div>
   <audio id="pfTrack" src="assets/loom-ambient.mp3" loop preload="none"></audio>
-  <div class="pf-drop" id="pfDrop" role="button" tabindex="0" aria-label="Drop an image here to optimize it in your browser">
-    <strong>Drop an image here</strong>
-    <span>or click to choose a file</span>
-    <small>Resized, compressed and renamed in your browser. Nothing is uploaded.</small>
-    <input type="file" id="pfDropInput" accept="image/*" hidden />
-  </div>
   <div class="pf-drop-result" id="pfDropResult" hidden>
     <img id="pfDropPreview" alt="Optimized image preview" />
     <div class="pf-drop-meta"><span>New name: <b id="pfDropName"></b></span><span id="pfDropSize"></span></div>
@@ -1908,8 +1906,8 @@ renderBars(PATTERNS[0]());
     img.src = url;
   }
 
-  zone.addEventListener('click', function (e) { if (e.target === input) return; input.click(); });
-  zone.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  var btn = document.getElementById('pfDropBtn');
+  if (btn) btn.addEventListener('click', function () { input.click(); });
   ['dragenter', 'dragover'].forEach(function (evt) {
     zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.add('dragover'); });
   });
