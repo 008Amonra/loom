@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{font-family:'Inter',-apple-system,'Segoe UI',system-ui,sans-serif;background:#0d0d14;color:#e0e0e8;line-height:1.6;min-height:100vh;background:url('Z8f8U.webp') center center/cover fixed no-repeat}
   body::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(13,13,20,.85) 0%,rgba(13,13,20,.75) 50%,rgba(13,13,20,.92) 100%);z-index:0;pointer-events:none}
   .wrap{position:relative;z-index:1;max-width:800px;margin:0 auto;padding:40px 24px 80px}
@@ -182,7 +183,8 @@
   .sparkle{position:absolute;width:4px;height:4px;border-radius:50%;pointer-events:none;animation:sparkleFloat 2s ease-out infinite}
   @keyframes sparkleFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(0)}}
 
-  .baid{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:200;text-decoration:none;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.5));animation:baidPop .5s cubic-bezier(.25,1.4,.35,1) both}
+  .baid-row{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:200;display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap}
+  .baid{text-decoration:none;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.5));animation:baidPop .5s cubic-bezier(.25,1.4,.35,1) both}
   .baid-assembly{display:flex;align-items:center;gap:8px;transform:rotate(-3deg) scale(1);transition:transform .2s}
   .baid:hover .baid-assembly{transform:rotate(-3deg) scale(1.07)}
   .baid-burst{position:relative;width:64px;height:64px;flex-shrink:0;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35))}
@@ -197,12 +199,18 @@
   .baid-brand{font-family:'Cinzel',serif;font-weight:900;font-size:.85rem;letter-spacing:1px;color:#6b2d00;text-shadow:0 1px 0 rgba(255,255,255,.5)}
   .baid-name{font-weight:900;font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:#3a1400}
   .baid-arrow{font-size:1.4rem;color:#1a1a1a;font-weight:900;flex-shrink:0;filter:drop-shadow(1px 1px 0 #fff)}
-  @keyframes baidPop{0%{transform:translateX(-50%) scale(0) rotate(-12deg);opacity:0}60%{transform:translateX(-50%) scale(1.15) rotate(2deg);opacity:1}100%{transform:translateX(-50%) scale(1) rotate(0)}}
+  .baid--install .baid-burst svg polygon{fill:#00ff88}
+  .baid--install .burst-txt{color:#044b28}
+  .baid--install .baid-strip{background:linear-gradient(180deg,#dbffe9,#a4f0c4)}
+  .baid--install .baid-strip::before{background:#7fe0ab}
+  .baid--install .baid-brand{color:#065c33}
+  .baid--install .baid-name{color:#03301b}
+  @keyframes baidPop{0%{transform:scale(0) rotate(-12deg);opacity:0}60%{transform:scale(1.15) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
   @keyframes burstSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
   .baid:hover .baid-burst svg{animation-play-state:paused}
   .baid-wob{display:inline-block;animation:baidWobble 5s ease-in-out infinite;transform-origin:center}
   @keyframes baidWobble{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg)}}
-  @media(max-width:640px){.baid{top:8px}.baid-burst{width:48px;height:48px}.baid-burst .burst-txt{font-size:.6rem}.baid-name{display:none}.baid-strip{padding:6px 14px 6px 13px}.baid-arrow{font-size:1rem}}
+  @media(max-width:640px){.baid-row{top:8px;gap:8px;max-width:calc(100% - 16px)}.baid-burst{width:48px;height:48px}.baid-burst .burst-txt{font-size:.6rem}.baid-name{display:none}.baid-strip{padding:6px 14px 6px 13px}.baid-arrow{font-size:1rem}}
   /* Prompt Forge artwork rotation */
   .pf-art{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:10px;overflow:hidden;margin:10px 0 12px;background:#050810}
   .pf-art img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(8px);transform:scale(1.04);transition:opacity 1.2s ease,filter 1.2s ease,transform 15s linear}
@@ -286,6 +294,7 @@
   <div class="switch"><div class="knob"></div></div>
 </div>
 
+<div class="baid-row">
 <a class="baid" href="https://newspaper.45dgof8.com/" aria-label="Open the 45dgof8 newspaper" title="The 45dgof8 tech newspaper">
   <span class="baid-assembly">
     <span class="baid-wob">
@@ -302,6 +311,23 @@
     <span class="baid-arrow">→</span>
   </span>
 </a>
+<a class="baid baid--install" href="#install-loom" aria-label="Install Loom-Agent on your machine" title="Install Loom-Agent">
+  <span class="baid-assembly">
+    <span class="baid-wob">
+      <span class="baid-burst">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="100.0,50.0 79.6,37.8 93.3,25.0 69.5,24.6 75.0,6.7 54.2,18.3 50.0,0.0 37.8,20.4 25.0,6.7 24.6,30.5 6.7,25.0 18.3,45.8 0.0,50.0 20.4,62.2 6.7,75.0 30.5,75.4 25.0,93.3 45.8,81.7 50.0,100.0 62.2,79.6 75.0,93.3 75.4,69.5 93.3,75.0 81.7,54.2" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
+        </svg>
+        <span class="burst-txt">FREE</span>
+      </span>
+    </span>
+    <span class="baid-strip">
+      <span class="baid-text"><span class="baid-brand">Install</span><span class="baid-name">Loom-Agent</span></span>
+    </span>
+    <span class="baid-arrow">↓</span>
+  </span>
+</a>
+</div>
 
 <div class="wrap">
 
@@ -510,7 +536,7 @@
 <hr />
 
 <!-- Get the installer -->
-<h2 style="text-align:center">Run AI agents on your own machine</h2>
+<h2 id="install-loom" style="text-align:center;scroll-margin-top:24px">Run AI agents on your own machine</h2>
 <div class="card" style="border-color:#2a4a3a;background:#0e0e14">
   <p style="color:#b8b8c8;margin-bottom:16px"><strong style="color:#00ff88">You don't need a cloud subscription to run AI agents.</strong> This installer gives you a complete local AI setup - opencode CLI for coding agents, a private local model server (LM Studio, port 1234), TTS voice tools, and your own rules file (ME.list) - all on your own hardware. Your data stays on your machine. No monthly fees. No accounts. One command, everything works.</p>
   <p style="color:#b8b8c8;margin-bottom:16px">Choose <a href="https://lmstudio.ai/" target="_blank" style="color:#44cc66">free local models (LM Studio)</a> for full privacy, or connect cloud providers if you prefer. Either way, the toolchain is the same — <strong style="color:#ddd">you own the setup, not a subscription.</strong></p>
