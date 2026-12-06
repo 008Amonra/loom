@@ -896,7 +896,26 @@ eyeContact: [
 
     const showcase = $("pf-showcase");
     if (showcase) {
-      showcase.innerHTML = `<img src="images/neon-mage.png" alt="">`;
+      // Same artwork set as the front page rotation, one image at a time.
+      const art = Array.from({ length: 13 }, (_, i) => {
+        const n = String(i + 1).padStart(2, "0");
+        return `assets/promptforge-${n}.${i < 6 ? "jpg" : "webp"}`;
+      });
+      let artIndex = 0;
+      const artImg = document.createElement("img");
+      artImg.src = art[0];
+      artImg.alt = "Prompt Forge artwork";
+      artImg.width = 768;
+      artImg.height = 768;
+      artImg.style.width = "auto";
+      artImg.style.height = "auto";
+      artImg.style.maxWidth = "100%";
+      artImg.style.maxHeight = "380px";
+      showcase.appendChild(artImg);
+      setInterval(() => {
+        artIndex = (artIndex + 1) % art.length;
+        artImg.src = art[artIndex];
+      }, 15000);
     }
 
     ensureToast();
