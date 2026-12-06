@@ -59,16 +59,23 @@
       animation: pulse 1s infinite;
     }
 
-    /* Header row: medallion left, title center, tip pill right */
+    /* Header: medallion + title as one centered row, tip pill below */
+    .tsg-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
     .tsg-head-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 16px;
     }
 
     .tsg-head-text {
-      flex: 1 1 auto;
+      flex: 0 1 auto;
       min-width: 0;
     }
 
@@ -101,10 +108,12 @@
     }
 
     @media (max-width: 640px) {
+      .tsg-header {
+        gap: 10px;
+      }
+
       .tsg-head-row {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
+        gap: 10px;
       }
 
       .tsg-medallion-sm {
@@ -112,17 +121,11 @@
         height: 56px;
       }
 
-      .tsg-head-text {
-        flex: 1 1 200px;
-      }
-
       .tsg-head-text h1 {
         font-size: 1.9rem;
       }
 
       .tsg-tip {
-        flex-basis: 100%;
-        justify-content: center;
         padding: 8px 14px;
       }
     }
@@ -139,10 +142,10 @@
         <h1>TSG Prompt Forge</h1>
         <p class="tsg-sub">Advanced AI Prompt Builder for Creative Workflows</p>
       </div>
-      <a class="tsg-tip" href="https://paypal.me/45dgof8" target="_blank" rel="noopener">
-        <span aria-hidden="true">&#128153;</span> Leave a Tip
-      </a>
     </div>
+    <a class="tsg-tip" href="https://paypal.me/45dgof8" target="_blank" rel="noopener">
+      <span aria-hidden="true">&#128153;</span> Leave a Tip
+    </a>
   </header>
 
   <!-- ================= MAIN GRID WRAPPER ================= -->
@@ -213,7 +216,7 @@
       <a href="https://youtu.be/Gm11koFcBwA" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:none;">&#9654; Watch the demo</a>
     </p>
     <p style="font-size:14px; color:#9ca3af; margin-top:8px;">
-      Tips and reactions are appreciated! --> 45dgof8@gmail.com
+      Tips and reactions are appreciated! <a href="mailto:45dgof8@gmail.com" style="color:#38bdf8; text-decoration:none;">45dgof8@gmail.com</a>
     </p>
         <p style="font-size:14px; color:#9ca3af; margin-top:8px;">
 <a href="https://45dgof8.com" target="_blank" rel="noopener">45dgof8.com</a>
@@ -331,7 +334,7 @@
   </script>
 
   <!-- ================= EXTERNAL JS ENGINE ================= -->
-  <script src="TSG-prompt-forge.js?v=3"></script>
+  <script src="TSG-prompt-forge.js?v=5"></script>
 
   <!-- ================= SERVICE WORKER ================= -->
   <script>
