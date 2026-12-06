@@ -58,6 +58,74 @@
     .pulse {
       animation: pulse 1s infinite;
     }
+
+    /* Header row: medallion left, title center, tip pill right */
+    .tsg-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tsg-head-text {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .tsg-medallion-sm {
+      flex: 0 0 auto;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .tsg-tip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #0070ba;
+      color: #fff;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tsg-tip:hover,
+    .tsg-tip:focus-visible {
+      background: #005c99;
+    }
+
+    @media (max-width: 640px) {
+      .tsg-head-row {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .tsg-medallion-sm {
+        width: 56px;
+        height: 56px;
+      }
+
+      .tsg-head-text {
+        flex: 1 1 200px;
+      }
+
+      .tsg-head-text h1 {
+        font-size: 1.9rem;
+      }
+
+      .tsg-tip {
+        flex-basis: 100%;
+        justify-content: center;
+        padding: 8px 14px;
+      }
+    }
   </style>
 </head>
 
@@ -65,8 +133,16 @@
 
   <!-- ================= HEADER ================= -->
   <header class="tsg-header">
-    <h1>TSG Prompt Forge</h1>
-    <p class="tsg-sub">Advanced AI Prompt Builder for Creative Workflows</p>
+    <div class="tsg-head-row">
+      <img src="TSG-medallion.png" alt="TSG Medallion" class="tsg-medallion-sm">
+      <div class="tsg-head-text">
+        <h1>TSG Prompt Forge</h1>
+        <p class="tsg-sub">Advanced AI Prompt Builder for Creative Workflows</p>
+      </div>
+      <a class="tsg-tip" href="https://paypal.me/45dgof8" target="_blank" rel="noopener">
+        <span aria-hidden="true">&#128153;</span> Leave a Tip
+      </a>
+    </div>
   </header>
 
   <!-- ================= MAIN GRID WRAPPER ================= -->
@@ -79,11 +155,6 @@
 
   <!-- ================= SHOWCASE PREVIEW ================= -->
   <section class="pf-showcase" id="pf-showcase"></section>
-
-  <!-- ================= BRAND MEDALLION ================= -->
-  <div class="tsg-medallion-wrap">
-    <img src="TSG-medallion.png" alt="TSG Medallion" class="tsg-medallion">
-  </div>
 
   <!-- ========================================================= -->
   <!-- ===================== VIBE STATUS AREA ================== -->
@@ -134,25 +205,13 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- ====================== PAYPAL AREA ====================== -->
+  <!-- ==================== FOOTER LINKS ======================= -->
   <!-- ========================================================= -->
 
   <div style="text-align:center; margin-top:30px;">
     <p style="font-size:14px; color:#9ca3af; margin-bottom:10px;">
       <a href="https://youtu.be/Gm11koFcBwA" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:none;">&#9654; Watch the demo</a>
     </p>
-    <a href="https://paypal.me/45dgof8" target="_blank">
-      <button style="
-        padding: 12px 20px;
-        background-color: #0070ba;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        cursor: pointer;">
-        💙 Leave a Tip
-      </button>
-    </a>
     <p style="font-size:14px; color:#9ca3af; margin-top:8px;">
       Tips and reactions are appreciated! --> 45dgof8@gmail.com
     </p>
