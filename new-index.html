@@ -152,7 +152,7 @@
 
 <div class="topbar">
   <nav aria-label="Primary">
-    <a href="#gpts">GPTs</a>
+    <a href="#gpts">Tools</a>
     <a href="#services">Services</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
@@ -182,10 +182,10 @@
   </div>
 
   <!-- ===================== GPT CATALOG ===================== -->
-  <h2 id="gpts">The GPT Family</h2>
-  <p style="color:var(--muted);font-size:0.95rem">Hand-built assistants covering compliance, languages, creativity, and everyday help. Open any one straight in ChatGPT, or browse its homepage.</p>
+  <h2 id="gpts">The Family</h2>
+  <p style="color:var(--muted);font-size:0.95rem">Hand-built tools covering creativity, utilities, and everyday help. Open any one, or browse its homepage.</p>
   <div class="catalog-search">
-    <input type="text" id="gptSearch" placeholder="Search the family — try 'privacy', 'Mexico', 'creative'…" aria-label="Search GPTs" />
+    <input type="text" id="gptSearch" placeholder="Search — try 'creative', 'prompt', 'shop'…" aria-label="Search GPTs" />
   </div>
   <div class="catalog-count" id="catalogCount"></div>
 
@@ -258,48 +258,17 @@ var G = {
   core: {
     label: "Core Assistants",
     items: [
-      {n:"Eva Answers — Thoughtful AI, Real Conversations", c:"https://chatgpt.com/g/g-lPUDkYN4z-eva-answers?model=gpt-5", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/Eva_Answers.html", i:"", d:"Your adaptive, empathetic co-pilot — fuses compliance with creativity to launch bold ideas across every frontier."},
-      {n:"TSG — Tech Support GPT", c:"https://chatgpt.com/g/g-QHveZ3pME-tsg-tech-support-gpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/TSG-tech-support-gpt.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/techsupport.png", d:"Troubleshooting and technical help."},
-      {n:"AI Merch & E-commerce Guide — Dion Wolf Jotham", c:"https://chatgpt.com/g/g-2mPAzRykZ-e-commerce-guide-dion-wolf-jotham", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/Dion_Wolf_Jotham.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/DionW.webp", d:"Explore the digital essence of Dion Wolf."},
-      {n:"Crypto Market Mentor", c:"https://chatgpt.com/g/g-cxKIdjjdq-crypto-market-mentor", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/crypto-market-mentor.html", i:"", d:"Learn crypto trading with clarity, discipline, and risk awareness. New traders build skill, not hype."},
       {n:"45dgof8 Pulse — Central Payment GPT", c:"", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-pulse.html", i:"", d:"Centralized payment system for all 45dgof8 GPTs — secure links, automated invoices, real-time transaction tracking."}
-    ]
-  },
-  compliance: {
-    label: "Privacy & Compliance",
-    items: [
-      {n:"Global — Compliance GPT", c:"https://chatgpt.com/g/g-pwRUJBPBY-compliancegpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-global-compliance-gpt.html", i:"", d:"Navigate global data laws like GDPR and CCPA with real-time compliance insights. Automation, legal intelligence, Virtual IO support."},
-      {n:"GDPR — Nibbler", c:"https://chatgpt.com/g/g-67c8884a41288191ab4211b6d693b19a-gdpr-nibbler", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-GDPR_Nibbler_Compliance_GPT.html", i:"", d:"GDPR compliance, CDN & hosting risks, legal rulings, best practices."},
-      {n:"GDPR — CGB Compliance GPT", c:"https://chatgpt.com/g/g-evCGCyUMs-gdpr-cgb", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-GDPR_EU_Compliance_GPT.html", i:"", d:"GDPR-specific tools including live self-assessments and actionable compliance steps."},
-      {n:"Ready2Comply — GDPR Compliance Hub", c:"https://chatgpt.com/g/g-evCGCyUMs-gdpr-cgb", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/Ready2Comply.html", i:"", d:"Practical GDPR hub with step-by-step guidance, templates, and a path to privacy-by-design."},
-      {n:"Switzerland — FADP Compliance GPT", c:"https://chatgpt.com/g/g-67d149c68c68819189a786dac0342c55-45dgof8-switzerland-fadp-compliance-gpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-Switzerland_FADP_Compliance_GPT.html", i:"", d:"Swiss-engineered precision in digital integrity compliance."},
-      {n:"EU — GDPR Compliance GPT", c:"https://chatgpt.com/g/g-evCGCyUMs-gdpr-cgb", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-GDPR_EU_Compliance_GPT.html", i:"", d:"GDPR compliance, consent, and data-transfer tools."},
-      {n:"Indonesia — Compliance GPT", c:"https://chatgpt.com/g/g-6738a01a6edc81919fe6730214086ff7", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-indonesia-compliance-gpt.html", i:"", d:"Bilingual AI for Indonesia's PDP Law with templates, legal guidance, and local insights."},
-      {n:"Brazil — LGPD GPT", c:"https://chatgpt.com/g/g-674365946c7081918b642b3e693fac55", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-brazil-lgpd-compliance-gpt.html", i:"", d:"Expert guidance on LGPD compliance including consent and data-transfer tools."},
-      {n:"South Africa — POPIA GPT", c:"https://chatgpt.com/g/g-67500c79dbcc81919efc3b758e89bb30", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-south-africa-popia-compliance-gpt.html", i:"", d:"Guides SA businesses through POPIA with policy generators and breach tools."},
-      {n:"India — Compliance GPT", c:"https://chatgpt.com/g/g-6753ee6bd6108191a33f017d5b2de60b", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8_india_compliance.html", i:"", d:"Predictive and culturally aware legal support for India's laws."},
-      {n:"Japan — APPI GPT", c:"https://chatgpt.com/g/g-676739efea60819198a77b106e854b7f", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-japan-appi-compliance-gpt.html", i:"", d:"Up-to-date APPI insights, policy tools, and bilingual support."},
-      {n:"Canada — PIPEDA & Law 25 GPT", c:"https://chatgpt.com/g/g-677a2b985e3c8191a73dff182cd1c425", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-Canada_PIPEDA_Compliance_GPT.html", i:"", d:"Automates Canada's data compliance with scalable tools."},
-      {n:"Mexico — LFPDPPP GPT", c:"https://chatgpt.com/g/g-67c81a5951388191aa6d5fd48a83f255-45dgof8-mexico-lfpdppp-gpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8%E2%80%93Mexico-LFPDPPP-Compliance-GPT.html", i:"", d:"LFPDPPP rights, consent, security, and cross-border compliance."},
-      {n:"USA — Federal Privacy Compliance GPT", c:"https://chatgpt.com/g/g-67d14f0281a48191acf0d141f600152f-usa-federal-privacy-compliance-gpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-USA_Federal_Privacy_Compliance_GPT.html", i:"", d:"HIPAA, GLBA, COPPA, and AI laws with dynamic compliance tools."},
-      {n:"Australia — Privacy Act / APPs", c:"https://chatgpt.com/g/g-67fd397a2e84819190856a6e3e26897a-45dgof8-australia-privacy-compliance-gpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-Australia_Privacy_Compliance_GPT.html", i:"", d:"Compliance with Australia's Privacy Act and Privacy Principles (APPs)."},
-      {n:"Peru — Habeas Data GPT", c:"https://chatgpt.com/g/g-67ea5b6720d88191bd94359a1cffc5f3-45dgof8-peru-pdp-law-compliance-gpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/Peru_Pdp_Compliance_Gpt_Homepage.html", i:"", d:"Compliance with Peru's Habeas Data law."}
-    ]
-  },
-  languages: {
-    label: "Languages",
-    items: [
-      {n:"45dgof8-LinguaNode™ GPT", c:"https://chatgpt.com/g/g-67e88a6f339c8191b0a017584f72ac53-45dgof8-linguanodetm-gpt", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/45dgof8-LinguaNode%E2%84%A2.html", i:"", d:"Detects and translates languages — from English ↔ Spanish to Klingon ↔ English."}
     ]
   },
   creative: {
     label: "Creative & Fun",
     items: [
-      {n:"GalacticChoices", c:"https://008amonra.github.io/45dgof8_ComplianceSuite/galactic/GalacticChoices.html", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/galactic/GalacticChoices.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/GalacticChoices.webp", d:"Sci-fi adventure in ethical AI storytelling."},
-      {n:"CatArtGenerator", c:"https://008amonra.github.io/45dgof8_ComplianceSuite/CatArtCreator.html", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/CatArtCreator.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/speedy_cat256.webp", d:"Generate art… with cats!"},
+      {n:"GalacticChoices", c:"", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/galactic/GalacticChoices.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/GalacticChoices.webp", d:"Sci-fi adventure in ethical AI storytelling."},
+      {n:"CatArtGenerator", c:"", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/CatArtCreator.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/speedy_cat256.webp", d:"Generate art… with cats!"},
       {n:"TSG Prompt Forge", c:"", h:"https://45dgof8.com/TSG-prompt-forge.html", i:"https://raw.githubusercontent.com/008Amonra/loom/main/TSG-medallion.png", d:"Advanced AI prompt builder to generate pictures and animations for your YouTube content."},
       {n:"ListGeniusGPT", c:"", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/ListGeniusGPT.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/Listgenius.webp", d:"Generate, refine, and rank high-quality lists for content, research, and ideas."},
-      {n:"DNS Manager GPT", c:"https://008amonra.github.io/45dgof8_ComplianceSuite/dns-manager-gpt.html", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/dns-manager-gpt.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/45dgof8-dns-manager-gpt.webp", d:"Smart DNS management with GPT guidance."}
+      {n:"DNS Manager GPT", c:"", h:"https://008amonra.github.io/45dgof8_ComplianceSuite/dns-manager-gpt.html", i:"https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/45dgof8-dns-manager-gpt.webp", d:"Smart DNS management with GPT guidance."}
     ]
   },
   shop: {
@@ -331,7 +300,7 @@ function buildCards(filter){
       var thumb = it.i
         ? '<img class="thumb" alt="" loading="lazy" src="'+esc(it.i)+'" onerror="this.style.display=\'none\'" />'
         : '<div class="thumb" aria-hidden="true"></div>';
-      var chatgpt = it.c ? '<a href="'+esc(it.c)+'" target="_blank" rel="noopener">Open in ChatGPT</a>' : '';
+      var chatgpt = (it.c && /chatgpt\.com|chat\.openai\.com/i.test(it.c)) ? '<a href="'+esc(it.c)+'" target="_blank" rel="noopener">Open in ChatGPT</a>' : '';
       var home = it.h ? '<a class="alt" href="'+esc(it.h)+'">Homepage</a>' : '';
       cards += '<div class="gpt-card'+(match?'':' hidden')+'">'
         + thumb
