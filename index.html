@@ -134,8 +134,6 @@
   @media(max-width:500px){.pay-btns{grid-template-columns:1fr}}
   .btn-paypal{background:#ffc439;color:#111}
   .btn-paypal:hover{background:#ffd668;transform:translateY(-1px)}
-  .btn-pulse{background:#1a1a2e;color:#c0a0ff;border:1px solid #4a3a6a}
-  .btn-pulse:hover{background:#2a1a3e;border-color:#7a5aaa;transform:translateY(-1px)}
   #paypal-container{margin-top:12px;min-height:40px}
   #paypal-container iframe{margin:0 auto}
 
@@ -512,15 +510,13 @@
 
   <div class="pay-btns">
     <div><button class="btn btn-paypal" id="paypal-btn" onclick="showPayPal()">💳 Pay with PayPal</button></div>
-    <div><button class="btn btn-pulse" onclick="openPulse()">⚡ Pay with Pulse</button></div>
   </div>
 
   <div id="paypal-container" style="display:none"></div>
   <div id="payment-status" class="status"></div>
 
   <p class="note">
-    <strong>PayPal:</strong> Instant checkout.<br>
-    <strong>Pulse:</strong> Opens the Pulse payment assistant — guided flow with PayPal, Stripe, or TWINT.
+    <strong>PayPal:</strong> Instant checkout. Send any amount from CHF 5 up.
   </p>
   <p class="note" style="color:#666;margin-top:8px">Your payment supports ongoing development of open-source AI agent tools. Thank you.</p>
 </div>
@@ -542,8 +538,7 @@
 </div>
 
 <div class="disclaimer">
-  <strong>Disclaimer:</strong> 45dgof8 provides AI agent services. Payments are processed via PayPal or 45dgof8-pulse (coordination hub).<br>
-  45dgof8-pulse does not hold or transmit funds. A 1% infrastructure fee applies to Pulse-coordinated payments.<br>
+  <strong>Disclaimer:</strong> 45dgof8 provides AI agent services. Payments are processed via PayPal.<br>
   No sensitive data is stored. Prices in Swiss Francs (CHF).
 </div>
 
@@ -1506,7 +1501,7 @@ function showPayPal() {
 
     onError: function(err) {
       console.error(err);
-      document.getElementById('payment-status').textContent = '✕ PayPal error. Try again or use Pulse.';
+      document.getElementById('payment-status').textContent = '✕ PayPal error. Please try again.';
       document.getElementById('payment-status').className = 'status err';
       btn.textContent = '💳 Pay with PayPal';
     }
@@ -1514,18 +1509,6 @@ function showPayPal() {
     paypalRendered = true;
     btn.textContent = '💳 Pay with PayPal';
   });
-}
-
-function openPulse() {
-  const amount = getAmount();
-  const pulseUrl = 'https://45dgof8.com/45dgof8-pulse.html';
-  if (amount) {
-    window.open(pulseUrl + '?amount=' + amount + '&currency=CHF', '_blank');
-  } else {
-    window.open(pulseUrl, '_blank');
-  }
-  document.getElementById('payment-status').textContent = 'Pulse opened in new tab';
-  document.getElementById('payment-status').className = 'status info';
 }
 
 function submitBrief() {
