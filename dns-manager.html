@@ -1,198 +1,149 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="DNS Manager - Comic Manual" />
-<!-- SEO Meta Tags -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="DNS check and hardening: DNSSEC, SPF, DMARC, DKIM, CAA, AXFR and delegation audited from public DNS. Report with a prioritised fix list, run on our own machine." />
 <meta name="robots" content="index, follow">
-<meta name="generator" content="OpenAI GPT via ChatGPT" /> 
-<meta name="keywords" content="DNS Manager, GPT, DNS Assistant, Compliance, Sovereignty, DNSSEC, AI DNS Tool">
-<meta name="author" content="45dgof8">
-
-<!-- Open Graph for Social Media -->
+<meta name="keywords" content="DNS check, DNSSEC, SPF, DMARC, DKIM, CAA, zone hygiene, DNS audit, Switzerland">
+<meta name="author" content="45dgof8" />
 <link rel="canonical" href="https://45dgof8.com/dns-manager.html" />
 <meta property="og:url" content="https://45dgof8.com/dns-manager.html">
-<meta property="og:description" content="Configure and secure your DNS with style using the DNS Manager. A compliance-savvy, AI-driven tool for modern governance.">
-<meta property="og:image" content="https://github.com/008Amonra/45dgof8_ComplianceSuite/raw/main/0000003.webp">
+<meta property="og:description" content="Your zone, checked against the mistakes that break mail and leave the door open. Report with fix list, no agent subscription.">
+<meta property="og:image" content="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000003.webp">
 <meta property="og:type" content="website">
-
-<!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DNS Manager - Comic Manual">
-<meta name="twitter:description" content="Let your DNS be smart, sovereign, and safe with DNS Manager.">
-<meta name="twitter:image" content="https://github.com/008Amonra/45dgof8_ComplianceSuite/raw/main/0000003.webp">
-  
-  <title>DNS Manager - Comic Manual</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: 'Courier New', monospace;
-      background-color: #0a0a0a;
-      color: #f0f0f0;
-      padding: 1.5rem;
-    }
-    .panel {
-      margin-bottom: 2rem;
-      padding: 1.5rem;
-      border: 1px solid #333;
-      border-radius: 12px;
-      background: linear-gradient(to right, #111, #1a1a1a);
-      box-shadow: 0 0 15px rgba(45, 255, 196, 0.15);
-    }
-    .panel h2 {
-      color: #00ffc3;
-    }
-    .image {
-      width: 100%;
-      border: 1px solid #333;
-      border-radius: 12px;
-      margin-top: 1rem;
-    }
-    .logo {
-      display: block;
-      margin: 1rem auto;
-      max-width: 200px;
-      border-radius: 12px;
-      box-shadow: 0 0 12px #00ffc3;
-    }
-    .launch-button {
-      display: inline-block;
-      background: #00ffc3;
-      color: #0a0a0a;
-      padding: 1rem 2rem;
-      border-radius: 8px;
-      font-weight: bold;
-      text-decoration: none;
-      box-shadow: 0 0 10px #00ffc3;
-      transition: 0.2s ease;
-    }
-    .launch-button:hover {
-      background: #0affda;
-    }
-    footer {
-      margin-top: 3rem;
-      font-size: 0.9rem;
-      color: #666;
-      text-align: center;
-    }
-  </style>
+<meta name="twitter:title" content="DNS Check and Hardening - 45dgof8">
+<meta name="twitter:description" content="DNSSEC, mail records, CAA, delegation. One report, one fix list.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000003.webp">
+<title>DNS Check and Hardening - 45dgof8</title>
+<style>
+  :root{ --bg:#0a0a0a; --panel:#121212; --line:#2a2a2a; --text:#f0f0f0; --muted:#9a9a9a; --mint:#00ffc3; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Courier New',monospace;background:var(--bg);color:var(--text);padding:1.5rem;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:1.9rem;line-height:1.2;margin:0 0 .6rem}
+  h2{color:var(--mint);font-size:1.15rem;margin:0 0 .8rem}
+  h3{font-size:1rem;margin:0 0 .4rem}
+  p{margin:0 0 .9rem}
+  .lead{font-size:1.05rem;color:#d8d8d8}
+  .panel{margin-bottom:1.5rem;padding:1.5rem;border:1px solid var(--line);border-radius:12px;background:linear-gradient(to right,#111,#1a1a1a)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+  .item{border:1px solid var(--line);border-radius:10px;padding:.9rem}
+  .item h3{color:var(--mint);font-size:.95rem}
+  .item p{margin:0;font-size:.88rem;color:#c8c8c8}
+  ul{margin:0 0 .9rem;padding-left:1.2rem}
+  li{margin-bottom:.35rem}
+  .price{display:flex;align-items:baseline;gap:.6rem;margin:.4rem 0 1rem}
+  .price .num{font-size:1.8rem;color:var(--mint);font-weight:bold}
+  .price .per{color:var(--muted);font-size:.85rem}
+  .cta{display:inline-block;background:var(--mint);color:#08120f;padding:.85rem 1.5rem;border-radius:8px;font-weight:bold;text-decoration:none;margin:.2rem .4rem .4rem 0}
+  .cta.secondary{background:transparent;color:var(--mint);border:1px solid var(--mint)}
+  .small{font-size:.82rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line)}
+  th{color:var(--mint);font-weight:normal}
+  .comic img{width:100%;border:1px solid var(--line);border-radius:12px}
+  .comic figure{margin:0 0 1.5rem}
+  .comic figcaption{font-size:.85rem;color:var(--muted);margin-top:.4rem}
+  footer{margin-top:2rem;font-size:.85rem;color:#777;text-align:center}
+  footer a{color:#999}
+  code{background:#1e1e1e;padding:.1rem .35rem;border-radius:4px;font-size:.9em}
+</style>
 </head>
 <body>
+<div class="wrap">
+
+  <header class="panel">
+    <h1>DNS check and hardening</h1>
+    <p class="lead">Most zones are not broken. They are half finished: mail records that contradict each other, no DNSSEC, a free pass for every certificate authority, an old NS nobody remembers. We read what your zone publishes, plus what the parent says about it, and hand you a list, worst first.</p>
+    <p class="small">Run from our own machine over public DNS. Nothing to install, no account, no agent on your server.</p>
+    <a class="cta" href="mailto:45dgof8@gmail.com?subject=DNS%20check&body=Domain%3A%20%0AWhere%20the%20zone%20is%20managed%3A%20%0AAnything%20that%20bothers%20you%3A%20">Request a check</a>
+    <a class="cta secondary" href="https://t.me/Jace_mail_bot" target="_blank" rel="noopener">Ask on Telegram</a>
+  </header>
 
   <section class="panel">
-<center><h2>Page 1: The Awakening</h2>
-  <p>
-    The world relied on DNS-but it was blind.<br />
-    No logic, no policy. Just resolution chaos across jurisdictions.<br />
-    “They needed more than records… they needed reason.”</center>
-  </p>
-  <img src="https://github.com/008Amonra/45dgof8_ComplianceSuite/raw/main/000001.webp" 
-       alt="Page 1: DNS chaos" 
-       style="width: 50%; display: block; margin: 1rem auto; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.1);" />
-</section>
-
-<section class="panel">
- <center><h2>Page 2: The Protocols Form</h2>
-  <p>
-    Compliance. Sovereignty. Speed.<br />
-    These became the pillars of the DNS Manager.<br />
-    A system born from governance and precision.</center>
-  </p>
-  <img src="https://github.com/008Amonra/45dgof8_ComplianceSuite/raw/main/0000002.webp" 
-       alt="Page 2: Protocols Form" 
-       style="width: 50%; display: block; margin: 1rem auto; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.1);" />
-</section>
-
-<section class="panel">
-  <center><h2>Page 3: The First Deployment</h2>
-  <p>
-    A developer types: <code>gpt inject --dns-global</code>.<br />
-    Logs fire up. GeoDNS activates. DNSSEC pulses green.<br />
-    “First query? 2.3ms to Zurich. Within law. Within range.”</center>
-  </p>
-  <img src="https://github.com/008Amonra/45dgof8_ComplianceSuite/raw/main/0000003.webp" 
-       alt="Page 3: First Deployment" 
-       style="width: 50%; display: block; margin: 1rem auto; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.1);" />
-</section>
-
-  <section class="panel">
-    <center><h2>Page 4: Deploy Me</h2>
-    <p>
-      “Embed this assistant at <strong>45dgof8.com</strong>. Make it visible, make it trusted.”<br />
-      “Protocol accepted. Setting up read-only mode, routing policy overlay, governance log port.”</center>
-    </p>
-    <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000008.webp" alt="Verified by Design logo" class="logo" />
-    <img src="https://github.com/008Amonra/45dgof8_ComplianceSuite/raw/main/0000004.webp" 
-         alt="Page 4: Deploy Me" class="image" />
-  </section>
-
-  <section class="panel">
-   <center><h2>Page 5: The Villains Appear</h2>
-<p><center>
-  Masked bots attempt a hijack from untrusted resolvers.<br>
-  I block them: “🚫 Access Denied. Integrity < 95%. Violations logged.”
-</center></p>
-<div style="display: flex; justify-content: center; gap: 20px; margin-top: 2rem;">
-  <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/refs/heads/main/villain1.jpg" alt="Villain 1" style="max-width: 45%; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.2);">
-  <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/refs/heads/main/villain2.jpg" alt="Villain 2" style="max-width: 45%; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.2);">
-</div>    
-  </section>
-
-<section class="panel">
-  <center>
-    <h2>Page 6: Use Cases</h2>
-    <ul>
-      <li>💻 Dev injects me into Docker</li>
-      <li>🕵️ SecOps audits logs by jurisdiction</li>
-      <li>🌍 NGO sets EU-only routing failover</li>
-    </ul>
-    <div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
-      <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000009.webp" alt="Dev injects AI into Docker" width="320" height="240" style="border-radius: 8px;">
-      <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000010.webp" alt="SecOps audits logs" width="320" height="240" style="border-radius: 8px;">
-      <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000011.webp" alt="NGO EU-only routing" width="320" height="240" style="border-radius: 8px;">
+    <h2>What gets looked at</h2>
+    <div class="grid">
+      <div class="item"><h3>Delegation</h3><p>Which nameservers answer, whether all of them answer authoritatively, and whether they agree with the parent.</p></div>
+      <div class="item"><h3>DNSSEC</h3><p>DS at the parent against DNSKEY in the zone, plus a validation test through a public resolver. Catches the classic: signed zone, missing DS, or the other way round.</p></div>
+      <div class="item"><h3>Mail</h3><p>MX, SPF syntax and policy, duplicate SPF records, DMARC mode and reporting address, DKIM on the common selectors.</p></div>
+      <div class="item"><h3>Certificates</h3><p>CAA records, or the absence of them, which means any CA may issue for your name.</p></div>
+      <div class="item"><h3>Zone transfer</h3><p>AXFR attempt against every nameserver. A zone that hands out its full contents tells an attacker where to dig.</p></div>
+      <div class="item"><h3>Structure</h3><p>SOA timers, TTL sanity, CNAME at the apex, wildcard DNS, IPv6 presence, empty non-terminals.</p></div>
     </div>
-    <p>All within policy. 45dgof8-approved.</p>
-  </center>
-</section>
+  </section>
 
   <section class="panel">
-   <center><h2>Page 7: Launch Me</h2>
-    <p>
-      “Your DNS doesn’t have to be blind. Let it be smart, sovereign, and safe.”<br />
-      Tap below to launch:</center>
-    </p>
-    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 2rem;">
-  <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/refs/heads/main/dTln1280.jpg" alt="A Woman??" style="max-width: 45%; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,0.2);">
-  </div>    
-   <p>
-<center>
-  <a href="https://chatgpt.com/g/g-67e5ba18a3488191a7f4e2732e4fdcb6-45dgof8-dns-manager-gpt"
-     class="launch-button"
-     target="_blank"
-     rel="noopener noreferrer">🚀 Launch DNS Manager</a>
-</center>
-</p>
+    <h2>What you get</h2>
+    <ul>
+      <li>A report in plain language, one line per finding: what it is, why it matters, what to change.</li>
+      <li>A priority order. The three things that can hurt you today are separated from the ten that can wait.</li>
+      <li>The exact records to add or remove, in copy-paste form for your registrar or your provider.</li>
+      <li>A re-check after you changed something, within 30 days, included.</li>
+      <li>No lock-in and no monitoring subscription. The report is yours to keep.</li>
+    </ul>
   </section>
-<center>
-  <h2>🌐 45dgof8-DNS-Manager - Your DNS, Your Rules</h2>
-  <p>
-    Say goodbye to complex DNS dashboards and confusing error codes. This assistant helps you configure, lock, and govern your DNS settings<br />
-    with just a few prompts - no IT wizardry required.
-  </p>
-  <p>
-    Whether you're lazy, busy, or allergic to tech-jargon, 45dgof8-DNS-Manager makes DNS secure, sovereign, and surprisingly simple.
-  </p>
-  <p><strong>It’s DNS - but done right. With style. And a plan.</strong></p>
-</center>
+
+  <section class="panel">
+    <h2>Price</h2>
+    <div class="price"><span class="num">SFr. 39</span><span class="per">per domain, report plus fix list, re-check included</span></div>
+    <p class="small">More than one domain, or a whole portfolio: SFr. 25 per additional domain.</p>
+    <a class="cta" href="https://www.paypal.com/paypalme/45dgof8/39" target="_blank" rel="noopener">Pay SFr. 39</a>
+    <a class="cta secondary" href="mailto:45dgof8@gmail.com?subject=DNS%20check">Send the domain first</a>
+    <p class="small" style="margin-top:.9rem">How it runs: you send the domain, we answer with the report and the payment link. No access to your registrar is needed. If you want the changes executed, that is a separate step and only with your written go-ahead.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Sample finding</h2>
+    <table>
+      <tr><th>Result</th><th>Finding</th></tr>
+      <tr><td>FAIL</td><td>DS present, no DNSKEY in the zone. Validating resolvers drop the whole domain.</td></tr>
+      <tr><td>FAIL</td><td>Two SPF records. Receivers pick one or fail, mail lands in spam at random.</td></tr>
+      <tr><td>WARN</td><td>DMARC <code>p=none</code>. Reports arrive, nobody enforces anything.</td></tr>
+      <tr><td>WARN</td><td>No CAA. Any CA may issue a certificate for the name.</td></tr>
+      <tr><td>PASS</td><td>AXFR refused on all nameservers.</td></tr>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>How it started</h2>
+    <p class="small">This began as a comic about a machine that fixed DNS. The comic stayed, the machine became a script and a pair of eyes. The panels below are the story, the report above is the work.</p>
+    <div class="comic">
+      <figure>
+        <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/000001.webp" alt="Panel 1: a zone nobody read" />
+        <figcaption>Panel 1: the zone nobody read. Records added by whoever had the login at the time.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000002.webp" alt="Panel 2: three pillars" />
+        <figcaption>Panel 2: delegation, mail, certificates. Three areas, one report.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000003.webp" alt="Panel 3: the first check" />
+        <figcaption>Panel 3: the first run. The finding that mattered was the one nobody had looked for.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/refs/heads/main/villain1.jpg" alt="Panel 4: open zone transfer" />
+        <figcaption>Panel 4: the villain is usually an open AXFR or a forgotten subdomain.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://raw.githubusercontent.com/008Amonra/45dgof8_ComplianceSuite/main/0000010.webp" alt="Panel 5: audit by jurisdiction" />
+        <figcaption>Panel 5: every query in the report is one you can repeat yourself.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>What this is not</h2>
+    <p>Not a scanner and not a pentest. We do not brute-force subdomains, we do not touch your servers, and we do not run a monitoring service. It is a reading of your public DNS, and a list of what to fix.</p>
+    <p>If you need the changes made for you, DNSSEC signing, a migration to another provider, or a zone rebuilt from scratch, say so in the request. That is quoted separately.</p>
+  </section>
+
   <footer>
-    <p style="text-align: center; font-size: 0.85rem; color: #888;">
-  Powered by OpenAI’s GPT platform. Requires a ChatGPT account to run.
-</p>
-    <center>Built with 🔒, ☕, and sovereignty by <strong>45dgof8</strong>.</center><br />
-    <center>Want to contribute, remix, or fork the idea? Let’s talk. </center>
-  <a href="https://45dgof8.com" class="go-back">⬅️ Go Back to 45dgof8.com</a>
+    <p>45dgof8 - local-first tools, no subscriptions.</p>
+    <p><a href="https://45dgof8.com">45dgof8.com</a> &middot; <a href="https://45dgof8.com/new-index.html">All tools</a> &middot; <a href="mailto:45dgof8@gmail.com">45dgof8@gmail.com</a></p>
   </footer>
 
+</div>
 </body>
 </html>
