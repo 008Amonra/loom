@@ -883,7 +883,6 @@ eyeContact: [
           <option value="bluewillow">BlueWillow</option>
           <option value="runway">Runway ML</option>
           <option value="playground">Playground AI</option>
-          <option value="dalle">OpenAI DALL·E</option>
         </select>
         <button type="button" id="pf-send" class="pf-nc-btn">Copy & open</button>
       </div>
@@ -1157,8 +1156,7 @@ if (neutralSwitch) {
           leonardo:   "https://app.leonardo.ai/",
           bluewillow: "https://app.bluewillow.ai/",
           runway:     "https://app.runwayml.com/",
-          playground: "https://playgroundai.com/",
-          dalle:      "https://chat.openai.com"
+          playground: "https://playgroundai.com/"
         };
 
         const url = destinations[target] || destinations.perchance;
@@ -1259,7 +1257,6 @@ if (neutralSwitch) {
           <option value="bluewillow">BlueWillow</option>
           <option value="runway">Runway ML</option>
           <option value="playground">Playground AI</option>
-          <option value="dalle">OpenAI DALL·E</option>
         </select>
         <button type="button" id="cf-send" class="pf-nc-btn">Copy & open</button>
       </div>
@@ -1395,8 +1392,7 @@ if (neutralSwitch) {
           leonardo:   "https://app.leonardo.ai/",
           bluewillow: "https://app.bluewillow.ai/",
           runway:     "https://app.runwayml.com/",
-          playground: "https://playgroundai.com/",
-          dalle:      "https://chat.openai.com"
+          playground: "https://playgroundai.com/"
         };
 
         const url = destinations[target] || destinations.perchance;
