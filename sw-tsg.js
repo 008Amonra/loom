@@ -1,8 +1,9 @@
-// TSG Prompt Forge - Service Worker v6
+// TSG Prompt Forge - Service Worker v7
 // FIX 2026-09-25: nur noch SHELL cache-first, alle anderen Seiten network-first,
 // damit die Startseite + neue Elemente nicht mehr einfrieren (v1 cache-te alles).
+// v7 2026-12-12: Creator Battery auf 259 Bausteine erweitert, Shell-Cache neu aufbauen.
 // v6 2026-12-03: Creator Battery erweitert, Shell-Cache neu aufbauen.
-const CACHE = "tsg-forge-v6";
+const CACHE = "tsg-forge-v7";
 const SHELL = [
   "/TSG-prompt-forge.html",
   "/TSG-prompt-forge.css",

@@ -430,6 +430,18 @@ eyeContact: [
       { id: "canyon_bridge", label: "Rope bridge over canyon", text: "on a swaying rope bridge strung across a deep red canyon" },
       { id: "last_subway_platform", label: "Last subway platform", text: "on a nearly empty subway platform with one flickering tube and a dark tunnel mouth" },
       { id: "harbour_at_low_tide", label: "Harbour at low tide", text: "on a harbour quay at low tide, boats resting sideways in the mud, gulls overhead" },
+      { id: "sunlit_kitchen", label: "Sunlit kitchen", text: "in a small sunlit kitchen with a kettle just off the boil and plants on the sill" },
+      { id: "library_morning", label: "Public library morning", text: "in a public library on a quiet morning, tall windows, dust in the light" },
+      { id: "harbour_sunrise", label: "Harbour at sunrise", text: "on a harbour wall at sunrise, calm water, ropes and buoys at rest" },
+      { id: "orchard_late_summer", label: "Orchard in late summer", text: "in an orchard in late summer, low branches heavy, warm grass underfoot" },
+      { id: "repair_cafe", label: "Community repair cafe", text: "in a community repair cafe with long tables, open toolboxes, and patient hands" },
+      { id: "rooftop_picnic", label: "Rooftop picnic", text: "on a rooftop with a picnic blanket, potted herbs, and the city soft below" },
+      { id: "train_window_dawn", label: "Slow train at dawn", text: "by the window of a slow morning train, fields passing, tea on the table" },
+      { id: "greenhouse_rain", label: "Greenhouse in rain", text: "inside a glass greenhouse while rain runs down the panes and ferns press close" },
+      { id: "night_market_warm", label: "Warm night market", text: "at a night market with paper lanterns, steam from food stalls, easy crowds" },
+      { id: "workshop_low_light", label: "Workshop in low light", text: "in a workshop at the end of the day, sawdust in low gold light" },
+      { id: "riverbank_summer", label: "Riverbank in summer", text: "on a riverbank in summer, shallow water, bicycles laid on the grass" },
+      { id: "mountain_hut_clear", label: "Mountain hut, clear sky", text: "outside a mountain hut under a clear sky, a bench, a jug of water" },
     ],
 
     abilities: [
@@ -467,6 +479,18 @@ eyeContact: [
       { id: "quiet_step", label: "Moving without sound", text: "moving without a sound, leaving no trace in the dust" },
       { id: "second_sight", label: "Seeing a minute ahead", text: "seeing one minute ahead as a faint overlapping image of what comes next" },
       { id: "harden_air", label: "Hardening the air", text: "hardening the air into a flat pane that stops whatever hits it" },
+      { id: "mend_cloth", label: "Mending cloth", text: "mending torn cloth with a needle that finds the original seam" },
+      { id: "calm_storm", label: "Calming a storm", text: "calming a storm by speaking slowly into the wind" },
+      { id: "find_lost_thing", label: "Finding what was lost", text: "finding a lost object by following a faint thread only they can see" },
+      { id: "wake_orchard", label: "Waking an orchard", text: "coaxing an orchard back into fruit with one hand on the trunk" },
+      { id: "steady_hand", label: "Steadying a hand", text: "keeping a trembling hand steady by holding it" },
+      { id: "soften_words", label: "Softening hard words", text: "turning a harsh sentence into one the listener can accept" },
+      { id: "light_the_path", label: "Lighting the path", text: "lighting the path ahead with a small steady glow from the palm" },
+      { id: "mend_binding", label: "Mending a book", text: "repairing a broken book binding between two fingers" },
+      { id: "call_birds", label: "Calling birds down", text: "calling a few birds down to the fence with a quiet whistle" },
+      { id: "warm_the_room", label: "Warming a room", text: "warming a cold room with a slow breath and an open hand" },
+      { id: "remember_names", label: "Remembering names", text: "remembering every name after hearing it once" },
+      { id: "clear_water", label: "Clearing water", text: "clearing cloudy water with a stir of one finger" },
     ],
 
     styles: [
@@ -504,6 +528,14 @@ eyeContact: [
       { id: "chiaroscuro", label: "Chiaroscuro", text: "chiaroscuro lighting, one hard source, deep shadow, carved faces" },
       { id: "holographic_render", label: "Holographic render", text: "holographic render, iridescent surfaces, faint scan lines, translucent layers" },
       { id: "paper_diorama", label: "Paper diorama", text: "layered paper diorama, cut card edges, shallow depth, single studio light" },
+      { id: "screen_print", label: "Screen print", text: "screen print look, flat ink layers, slight edge bleed, bright paper" },
+      { id: "colored_pencil", label: "Coloured pencil", text: "coloured pencil drawing, soft layering, visible tooth of the paper" },
+      { id: "lino_cut", label: "Lino cut", text: "lino cut print, bold carved shapes, uneven ink, warm off-white paper" },
+      { id: "editorial_ink", label: "Editorial ink", text: "editorial ink illustration, loose line, single accent colour, generous white space" },
+      { id: "sunlit_film", label: "Sunlit 35mm colour", text: "sunlit 35mm colour film, soft highlights, quiet grain" },
+      { id: "flat_poster", label: "Flat poster", text: "flat poster illustration, simple shapes, two or three colours, clean edges" },
+      { id: "ceramic_glaze", label: "Ceramic glaze", text: "ceramic glaze surface, pooled colour, soft specular sheen" },
+      { id: "woven_textile", label: "Woven textile", text: "woven textile pattern, visible warp and weft, muted dyes" },
     ],
 
     timelines: [
@@ -534,6 +566,14 @@ eyeContact: [
       { id: "solarpunk", label: "Solarpunk", text: "set in a solarpunk future of terraced gardens and carefully repaired machines" },
       { id: "deep_time", label: "Deep time", text: "set in deep time, continents shifted, ruins older than memory" },
       { id: "alternate_sixties", label: "Alternate 1960s", text: "set in an alternate 1960s where the Cold War was won by librarians" },
+      { id: "harvest_year", label: "A good harvest year", text: "set in a good harvest year, full barns, long tables, shared work" },
+      { id: "rebuilt_city", label: "City after rebuilding", text: "set in a city a generation after rebuilding, new trees in old streets" },
+      { id: "quiet_orbital", label: "Quiet orbital station", text: "set on a quiet orbital station with gardens and long views of Earth" },
+      { id: "coastal_2030s", label: "Restored coast, 2030s", text: "set on the coast in the early 2030s, restored wetlands, small electric boats" },
+      { id: "village_festival", label: "Village festival", text: "set during a village festival, banners, music, doors left open" },
+      { id: "first_green_mars", label: "First greenhouse on Mars", text: "set in the first greenhouse on Mars, basil rows, condensation on the glass" },
+      { id: "library_age", label: "Age of libraries", text: "set in an age of public libraries and travelling bookmobiles" },
+      { id: "long_summer_70s", label: "Long 1970s summer", text: "set in a long 1970s summer, bikes, sprinklers, and open windows" },
     ],
 
     goals: [
@@ -564,6 +604,18 @@ eyeContact: [
       { id: "settle_debt", label: "Settling an old debt", text: "settling an old debt before the person who is owed it disappears" },
       { id: "witness_event", label: "Witnessing a rare event", text: "reaching the one place where a rare event can still be seen" },
       { id: "let_go", label: "Letting something go", text: "dismantling something beloved because it can no longer be repaired" },
+      { id: "plant_trees", label: "Planting street trees", text: "planting a row of trees that will shade the street in twenty years" },
+      { id: "teach_one_person", label: "Teaching one person", text: "teaching one person the thing they were told they could not learn" },
+      { id: "finish_house", label: "Finishing a house", text: "finishing a small house with help from neighbours" },
+      { id: "reopen_shop", label: "Reopening the corner shop", text: "reopening a closed shop on the corner" },
+      { id: "return_letters", label: "Returning old letters", text: "returning a box of old letters to the family that wrote them" },
+      { id: "build_bench", label: "Building a bench", text: "building a bench where the bus stop has none" },
+      { id: "save_seed", label: "Saving seed", text: "saving seed from the last good crop" },
+      { id: "learn_song", label: "Learning a song", text: "learning a song well enough to pass it on" },
+      { id: "fix_bike", label: "Fixing a child's bike", text: "fixing a child's bicycle before the morning" },
+      { id: "cook_for_all", label: "Cooking for everyone", text: "cooking enough for everyone who turns up" },
+      { id: "write_it_down", label: "Writing it down", text: "writing down what happened before the details fade" },
+      { id: "knock_next_door", label: "Knocking next door", text: "knocking on the neighbour's door after years of silence" },
     ],
 
     descriptions: [
@@ -599,6 +651,26 @@ eyeContact: [
       { id: "welder_visor_up", label: "Welder with visor up", text: "a welder with the visor up, soot on the cheekbones, calm eyes" },
       { id: "librarian_cart", label: "Librarian with a cart", text: "a librarian pushing a squeaking cart of returns through a narrow aisle" },
       { id: "beekeeper_veil_back", label: "Beekeeper, veil thrown back", text: "a beekeeper with the veil thrown back and gloves off, listening to the hive" },
+      { id: "gardener_apron", label: "Gardener with seedlings", text: "a gardener in a faded green apron, soil under the nails, carrying a tray of seedlings" },
+      { id: "baker_flour", label: "Baker at the oven", text: "a baker with flour on the forearms, pulling a tray of bread from a warm oven" },
+      { id: "bike_mechanic", label: "Bike mechanic", text: "a bike mechanic with grease on the knuckles, truing a wheel in the doorway" },
+      { id: "sign_painter", label: "Sign painter on a ladder", text: "a sign painter on a ladder, steady hand, a pot of gold paint hooked to the rung" },
+      { id: "radio_repairer", label: "Radio repairer", text: "an old radio repairer with a magnifier clipped to their glasses, soldering a small board" },
+      { id: "seed_librarian", label: "Seed librarian", text: "a seed librarian weighing envelopes of seeds at a plain wooden counter" },
+      { id: "busker_platform", label: "Busker on a platform", text: "a busker with a worn guitar case open at the feet, playing to an empty platform" },
+      { id: "mapmaker_ink", label: "Mapmaker with ink", text: "a mapmaker with ink on the cuff, drawing a coastline by hand" },
+      { id: "vet_towel_cat", label: "Vet with a calm cat", text: "a veterinarian in blue scrubs with a calm cat wrapped in a towel" },
+      { id: "teacher_chalk", label: "Teacher mid-sentence", text: "a teacher with chalk dust on the sleeves, mid-sentence, bright eyes" },
+      { id: "ferry_captain", label: "Ferry captain at dawn", text: "a ferry captain in a wool cap, one hand on the wheel, morning light on the water" },
+      { id: "potter_wheel", label: "Potter at the wheel", text: "a potter at the wheel, wet clay to the elbows, a shelf of drying bowls behind" },
+      { id: "nurse_break", label: "Nurse on a break", text: "a nurse on a break, paper cup in both hands, eyes closed for a second" },
+      { id: "runner_dawn", label: "Runner at dawn", text: "a runner at dawn, breath visible, hands loose, road empty ahead" },
+      { id: "young_beekeeper", label: "Young beekeeper", text: "a young beekeeper lifting a frame, veil pushed back, listening to the hive" },
+      { id: "bookseller_cat", label: "Bookseller and shop cat", text: "a bookseller behind a narrow counter with a shop cat asleep on the ledger" },
+      { id: "cobbler_tacks", label: "Cobbler with tacks", text: "a cobbler with a mouthful of tacks, hammer mid-swing over a worn sole" },
+      { id: "choir_singer", label: "Choir singer", text: "a choir singer in a plain coat, sheet music held low, mouth open on a warm note" },
+      { id: "grandmother_radio", label: "Grandmother at the radio", text: "a grandmother tuning a small radio on a kitchen windowsill, plants around her" },
+      { id: "kid_red_kite", label: "Kid with a red kite", text: "a kid running with a red kite, string taut, looking up" },
     ],
 
     negative: [
@@ -1179,7 +1251,7 @@ if (neutralSwitch) {
     section.style.cssText = "margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.12);";
     section.innerHTML = `
       <h2 style="font-size:1.4rem;text-align:center;margin-bottom:0.3rem;letter-spacing:0.04em;">Creator Battery</h2>
-      <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-bottom:1.2rem;">Narrative Prompt Builder</p>
+      <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-bottom:1.2rem;">Narrative Prompt Builder · <span id="cf-total"></span> pieces, plenty of them warm</p>
 
       <div class="pf-grid">
         <div class="pf-column cf-controls" id="cf-controls"></div>
@@ -1194,34 +1266,34 @@ if (neutralSwitch) {
 
     controls.innerHTML = `
       <div class="pf-row">
-        <label for="cf-surroundings"><strong>1. Surroundings</strong></label>
+        <label for="cf-descriptions"><strong>1. Character</strong> <span id="cf-count-descriptions" style="color:var(--muted);font-weight:400"></span></label>
+        <select id="cf-descriptions"></select>
+        <button type="button" class="pf-mini" data-cf-rand="descriptions">🎲</button>
+      </div>
+      <div class="pf-row">
+        <label for="cf-surroundings"><strong>2. Surroundings</strong> <span id="cf-count-surroundings" style="color:var(--muted);font-weight:400"></span></label>
         <select id="cf-surroundings"></select>
         <button type="button" class="pf-mini" data-cf-rand="surroundings">🎲</button>
       </div>
       <div class="pf-row">
-        <label for="cf-abilities"><strong>2. Abilities</strong></label>
+        <label for="cf-abilities"><strong>3. Abilities</strong> <span id="cf-count-abilities" style="color:var(--muted);font-weight:400"></span></label>
         <select id="cf-abilities"></select>
         <button type="button" class="pf-mini" data-cf-rand="abilities">🎲</button>
       </div>
       <div class="pf-row">
-        <label for="cf-styles"><strong>3. Styles</strong></label>
+        <label for="cf-styles"><strong>4. Styles</strong> <span id="cf-count-styles" style="color:var(--muted);font-weight:400"></span></label>
         <select id="cf-styles"></select>
         <button type="button" class="pf-mini" data-cf-rand="styles">🎲</button>
       </div>
       <div class="pf-row">
-        <label for="cf-timelines"><strong>4. Timelines</strong></label>
+        <label for="cf-timelines"><strong>5. Timelines</strong> <span id="cf-count-timelines" style="color:var(--muted);font-weight:400"></span></label>
         <select id="cf-timelines"></select>
         <button type="button" class="pf-mini" data-cf-rand="timelines">🎲</button>
       </div>
       <div class="pf-row">
-        <label for="cf-goals"><strong>5. Goals</strong></label>
+        <label for="cf-goals"><strong>6. Goals</strong> <span id="cf-count-goals" style="color:var(--muted);font-weight:400"></span></label>
         <select id="cf-goals"></select>
         <button type="button" class="pf-mini" data-cf-rand="goals">🎲</button>
-      </div>
-      <div class="pf-row">
-        <label for="cf-descriptions"><strong>6. Descriptions</strong></label>
-        <select id="cf-descriptions"></select>
-        <button type="button" class="pf-mini" data-cf-rand="descriptions">🎲</button>
       </div>
 
       <div class="pf-actions" style="margin-top:10px;">
@@ -1262,7 +1334,7 @@ if (neutralSwitch) {
       </div>
 
       <p class="pf-hint">
-        Tip: Select your narrative elements and generate a prompt. Perchance is the default generator.
+        Tip: pick a character, a place, an ability, a style, a time and a goal. The dice gives you a new combination.
       </p>
     `;
   }
@@ -1979,6 +2051,25 @@ if (neutralSwitch) {
     fillSelect("cf-timelines",    CF.timelines);
     fillSelect("cf-goals",        CF.goals);
     fillSelect("cf-descriptions", CF.descriptions);
+
+    const cfLists = {
+      descriptions: CF.descriptions,
+      surroundings: CF.surroundings,
+      abilities:    CF.abilities,
+      styles:       CF.styles,
+      timelines:    CF.timelines,
+      goals:        CF.goals
+    };
+    let cfTotal = 0;
+    Object.keys(cfLists).forEach(type => {
+      const list = cfLists[type];
+      cfTotal += list.length;
+      const countEl = $("cf-count-" + type);
+      if (countEl) countEl.textContent = "(" + list.length + ")";
+    });
+    const cfTotalEl = $("cf-total");
+    if (cfTotalEl) cfTotalEl.textContent = cfTotal;
+
     buildCFPrompt();
     attachCFEvents();
     randomizeCFAll();
