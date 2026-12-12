@@ -70,5 +70,18 @@ spiritual-animal-generator/
 youtube-agent/output/
 youtube-agent/uploads/
 youtube-agent/demo-slides/
+youtube-agent/remotion-sms/out/
 blender-art/**/renders/
 *.bak.*
+
+# Local-only work that must not reach the public repo
+llm/
+jace-remote/uploads/
+**/tmp/
+*.blend
+*.blend1
+
+# Audio and video masters stay on the machine
+*.wav
+*.mp3
+*.mp4
