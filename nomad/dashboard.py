@@ -4,6 +4,7 @@ nomad dashboard — Minimal web UI for agent drift detection.
 """
 
 import json
+import os
 import time
 import threading
 from datetime import datetime, timezone
@@ -12,7 +13,17 @@ from pathlib import Path
 from flask import Flask, jsonify, render_template_string, request
 
 from nomad import NomadEngine
-from config import SCAN_INTERVAL
+from config import SCAN_INTERVAL, SNAPSHOT_FILE, ALERT_LOG
+
+# Zwei Scanner auf derselben Maschine sind einer zu viel: nomad-watch schreibt
+# den Schnappschuss, das Dashboard las ihn bisher nur indirekt, weil es selbst
+# scannte. Zwei Prozesse, die abwechselnd dieselbe last_snapshot.json
+# ueberschreiben, diffen gegen den Stand des jeweils anderen und erfinden
+# dadurch Migrationen, die nie stattgefunden haben. Das Dashboard liest jetzt
+# nur noch den vorhandenen Stand; mit NOMAD_DASHBOARD_SCAN=1 scannt es wieder
+# selbst (dann aber bitte nomad-watch stoppen).
+DASHBOARD_SCANS = os.environ.get("NOMAD_DASHBOARD_SCAN", "0") == "1"
+ALERT_TAIL_LINES = 200
 
 app = Flask(__name__)
 engine = NomadEngine(dry_run=True)
@@ -404,11 +415,76 @@ def api_health():
     })
 
 
+def _recent_alerts(kind: str, limit: int = 10) -> list:
+    """Letzte Meldungen eines Typs aus alerts.jsonl, ohne den Dienst zu fragen."""
+    if not ALERT_LOG.exists():
+        return []
+    try:
+        with open(ALERT_LOG, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            fh.seek(max(0, size - 64 * 1024))
+            lines = fh.read().decode("utf-8", "replace").splitlines()[-ALERT_TAIL_LINES:]
+    except OSError:
+        return []
+    out = []
+    for line in reversed(lines):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get("type") == kind:
+            out.append(d)
+            if len(out) >= limit:
+                break
+    return out
+
+
+def _state_snapshot_result() -> dict:
+    """Was nomad-watch zuletzt gesehen hat, ohne selbst zu scannen."""
+    try:
+        data = json.loads(SNAPSHOT_FILE.read_text())
+    except (OSError, ValueError):
+        return {"drifters": [], "migrations": [], "timestamp": 0}
+
+    alerts = _recent_alerts("drifter_detected", 10)
+    migrations = _recent_alerts("migration_detected", 10)
+    for d in alerts:
+        d.setdefault("alive", True)
+        d.setdefault("evidence", [])
+        d.setdefault("reason", "")
+        d.setdefault("score", 0.0)
+    return {
+        "timestamp": data.get("timestamp", 0),
+        "containers": len(data.get("containers", [])),
+        "services": len(data.get("services", [])),
+        "processes": len(data.get("processes", [])),
+        "drifters": alerts,
+        "migrations": migrations,
+        "credential_findings": _recent_alerts("credential_access", 10),
+        "network_anomalies": _recent_alerts("network_anomaly", 10),
+        "image_content_findings": _recent_alerts("image_content", 10),
+        "new_containers": [],
+        "gone_containers": [],
+        "new_services": [],
+        "gone_services": [],
+        "new_processes": 0,
+        "gone_processes": 0,
+        "scan_time_s": 0,
+        "disk": data.get("disk", {}),
+        "health": data.get("health", {}),
+        "source": "snapshot",
+    }
+
+
 def _background_scan():
     scan_count = 0
     while True:
         try:
-            result = engine.run_once()
+            if DASHBOARD_SCANS:
+                result = engine.run_once()
+            else:
+                result = _state_snapshot_result()
             with _lock:
                 global _last_result
                 _last_result = result
@@ -429,7 +505,7 @@ def _background_scan():
         time.sleep(SCAN_INTERVAL)
 
 
-def run_dashboard(host="0.0.0.0", port=5010, debug=False):
+def run_dashboard(host="127.0.0.1", port=5010, debug=False):
     t = threading.Thread(target=_background_scan, daemon=True)
     t.start()
     app.run(host=host, port=port, debug=debug)
@@ -439,7 +515,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=5010)
-    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     run_dashboard(host=args.host, port=args.port, debug=args.debug)

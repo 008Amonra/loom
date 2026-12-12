@@ -13,6 +13,8 @@ import socket
 import subprocess
 import time
 import uuid
+import gzip
+import shutil
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,7 +35,32 @@ from config import (
     TELEGRAM_TOKEN, TELEGRAM_CHAT_ID,
     CREDENTIAL_FILE_PATTERNS, CREDENTIAL_ALERT_THRESHOLD,
     KNOWN_OUTBOUND_PORTS, SUSPICIOUS_PORTS, NETWORK_ALERT_THRESHOLD,
+    IMAGE_WATCH_DIRS, IMAGE_CACHE_FILE,
+    SUSPICIOUS_PORT_EXCEPTIONS,
+    NOISE_PROCESS_NAMES,
+    LOG_MAX_BYTES, LOG_KEEP_GENERATIONS,
+    TELEGRAM_HIGH_ONLY, TELEGRAM_DAILY_CAP,
 )
+from content import ImageContentMonitor
+
+
+def rotate_logs(paths, max_bytes: int = LOG_MAX_BYTES, keep: int = LOG_KEEP_GENERATIONS):
+    """Haelt die Logdateien klein. Eine Generation komprimiert, aeltere fallen weg."""
+    for p in paths:
+        try:
+            if not p.exists() or p.stat().st_size < max_bytes:
+                continue
+            for i in range(keep - 1, 0, -1):
+                old = p.parent / f"{p.name}.{i}.gz"
+                older = p.parent / f"{p.name}.{i + 1}.gz"
+                if old.exists():
+                    os.replace(old, older)
+            gz = p.parent / f"{p.name}.1.gz"
+            with open(p, "rb") as src, gzip.open(gz, "wb", compresslevel=6) as dst:
+                shutil.copyfileobj(src, dst)
+            p.write_text("")
+        except OSError:
+            continue
 
 
 # ─── Data Models ─────────────────────────────────────────────
@@ -346,6 +373,11 @@ class Tracker:
 
         for gone in changes["processes_gone"]:
             for new in changes["processes_new"]:
+                # Gleicher Hilfsprozess unter neuem PID ist keine Migration.
+                # Der Prozess bleibt im Schnappschuss und damit fuer den
+                # Fingerprinter sichtbar, nur die Logzeile faellt weg.
+                if gone.name == new.name and gone.name in NOISE_PROCESS_NAMES:
+                    continue
                 sim = self._process_similarity(gone, new)
                 if sim > 0.5:
                     gap = new.age_sec - gone.age_sec if gone.age_sec else 0
@@ -724,16 +756,21 @@ class NetworkMonitor:
 
                         # Check for suspicious ports
                         if remote_port in SUSPICIOUS_PORTS:
-                            anomalies.append(NetworkAnomaly(
-                                pid=p.pid,
-                                process_name=p.name,
-                                local_addr=local_addr,
-                                remote_addr=remote_addr,
-                                remote_port=remote_port,
-                                anomaly_type="suspicious_port",
-                                risk_level="high",
-                                evidence=[f"Connection to suspicious port {remote_port}"],
-                            ))
+                            loopback = (remote_ip.startswith("127.")
+                                        or remote_ip in ("::1", "::ffff:127.0.0.1"))
+                            excused = loopback and any(
+                                x in name_lower for x in SUSPICIOUS_PORT_EXCEPTIONS)
+                            if not excused:
+                                anomalies.append(NetworkAnomaly(
+                                    pid=p.pid,
+                                    process_name=p.name,
+                                    local_addr=local_addr,
+                                    remote_addr=remote_addr,
+                                    remote_port=remote_port,
+                                    anomaly_type="suspicious_port",
+                                    risk_level="high",
+                                    evidence=[f"Connection to suspicious port {remote_port}"],
+                                ))
 
                         # Check for new destinations
                         if key not in self.known_destinations:
@@ -781,6 +818,45 @@ class Alerter:
         self.dry_run = dry_run
         self._last_alert_time = {}  # {alert_key: timestamp}
         self._alert_cooldown = 300  # 5 minutes between same alerts
+        self._count_file = STATE_DIR / "telegram_count.json"
+        self._sent_today = self._load_count()
+
+    # ------------------------------------------------------------ Telegram-Gate
+    def _load_count(self) -> list:
+        today = datetime.now(timezone.utc).date().isoformat()
+        try:
+            d = json.loads(self._count_file.read_text())
+            if d.get("date") == today:
+                return [today, int(d.get("count", 0))]
+        except (ValueError, OSError):
+            pass
+        return [today, 0]
+
+    def _telegram_allowed(self, severity: str) -> bool:
+        """Migrationen und Drifter bleiben im Log. Nur echte Funde gehen raus,
+        und hoechstens TELEGRAM_DAILY_CAP pro Tag, damit kein Alarmmuedigkeit
+        entsteht, wenn mal ein Schwung Bilder durchlaeuft."""
+        if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+            return False
+        if not (TELEGRAM_HIGH_ONLY and severity in ("high", "critical")):
+            return not self.dry_run
+        today = datetime.now(timezone.utc).date().isoformat()
+        if self._sent_today[0] != today:
+            self._sent_today = [today, 0]
+        if self._sent_today[1] >= TELEGRAM_DAILY_CAP:
+            return False
+        self._sent_today[1] += 1
+        try:
+            self._count_file.write_text(json.dumps(
+                {"date": self._sent_today[0], "count": self._sent_today[1]}))
+        except OSError:
+            pass
+        return True
+
+    @staticmethod
+    def _md(text: str) -> str:
+        """Telegram-Markdown bricht bei unpassenden Zeichen, also raus damit."""
+        return re.sub(r"[`*_\[\]()]", "", str(text))[:200]
 
     def alert_drifters(self, drifters: list, migrations: list):
         if not drifters and not migrations:
@@ -908,15 +984,14 @@ class Alerter:
                 self._telegram_credential(c)
 
     def _telegram_credential(self, c: CredentialAccess):
-        if self.dry_run or not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-            return
-
         # Rate limit: same process+file within cooldown period
         alert_key = f"cred:{c.process_name}:{c.file_path}"
         now = time.time()
         if alert_key in self._last_alert_time:
             if now - self._last_alert_time[alert_key] < self._alert_cooldown:
                 return
+        if not self._telegram_allowed(c.risk_level):
+            return
         self._last_alert_time[alert_key] = now
 
         try:
@@ -924,9 +999,58 @@ class Alerter:
             emoji = "🔴" if c.risk_level == "critical" else "🟠"
             msg = (
                 f"{emoji} *nomad credential alert*\n"
-                f"Process: `{c.process_name}` (PID {c.pid})\n"
-                f"File: `{c.file_path}`\n"
+                f"Process: `{self._md(c.process_name)}` (PID {c.pid})\n"
+                f"File: `{self._md(c.file_path)}`\n"
                 f"Risk: `{c.risk_level}`"
+            )
+            requests.post(
+                f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                json={"chat_id": TELEGRAM_CHAT_ID, "text": msg, "parse_mode": "Markdown"},
+                timeout=10,
+            )
+        except Exception:
+            pass
+
+    def alert_content(self, findings: list):
+        """Bilder mit Text darin. Der Text ist Beweismaterial, keine Anweisung."""
+        if not findings:
+            return
+
+        now = datetime.now(timezone.utc).isoformat()
+        for c in findings:
+            event = {
+                "type": "image_content",
+                "timestamp": now,
+                "pid": c.pid,
+                "process_name": c.process_name,
+                "file_path": c.file_path,
+                "risk_level": c.risk_level,
+                "evidence": c.evidence,
+            }
+            self._log_event(event)
+            if c.risk_level == "high":
+                self._log_alert(event)
+                self._telegram_content(c)
+
+    def _telegram_content(self, c):
+        alert_key = f"img:{c.file_path}"
+        now = time.time()
+        if alert_key in self._last_alert_time:
+            if now - self._last_alert_time[alert_key] < self._alert_cooldown:
+                return
+        if not self._telegram_allowed(c.risk_level):
+            return
+        self._last_alert_time[alert_key] = now
+
+        try:
+            import requests
+            where = f"`{self._md(c.process_name)}` (PID {c.pid})" if c.pid else "Dateisystem"
+            msg = (
+                f"🟠 *nomad image content alert*\n"
+                f"File: `{self._md(c.file_path)}`\n"
+                f"Seen in: {where}\n"
+                f"Risk: `{c.risk_level}`\n"
+                f"Evidence: {self._md(c.evidence[0])}"
             )
             requests.post(
                 f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
@@ -1165,20 +1289,25 @@ class SelfHeal:
     """Monitors nomad's own resource usage and degrades scanning to prevent
     the watchdog from becoming the problem it was sent to catch."""
 
-    SLOW_SCAN_S = 4.0
-    BUSY_SCAN_S = 8.0
-    CRITICAL_SCAN_S = 15.0
+    # Ein Durchlauf ueber ~400 Prozesse mit Socket-Abfrage kostet auf dieser
+    # Maschine rund 5 s. Mit 4 s als Schwelle war der Scanner dauerhaft
+    # "langsam", hat sich selbst auf 240 s heruntergedrosselt und damit vier
+    # Mal seltener geschaut als eingestellt.
+    SLOW_SCAN_S = 8.0
+    BUSY_SCAN_S = 13.0
+    CRITICAL_SCAN_S = 25.0
     BUSY_TRIGGER = 2
     THROTTLE_TRIGGER = 5
     CRITICAL_TRIGGER = 10
-    RECOVER_OK = 3
-    RECOVER_FULL = 6
+    RECOVER_OK = 1
+    RECOVER_FULL = 3
 
     def __init__(self):
         self.own_process = psutil.Process() if HAS_PSUTIL else None
         self.consecutive_slow = 0
         self.consecutive_fast = 0
         self.scan_times = []
+        self.scans_seen = 0
         self.state = "nominal"
 
     def check(self, scan_duration: float) -> int:
@@ -1191,6 +1320,14 @@ class SelfHeal:
         self.scan_times.append(scan_duration)
         if len(self.scan_times) > 20:
             self.scan_times.pop(0)
+
+        # Der erste Durchlauf direkt nach einem Neustart ist immer langsam:
+        # systemd ist mit sich selbst beschaeftigt, jede systemctl-Abfrage
+        # wartet. Ein einzelner kalter Start darf den Scanner nicht fuer
+        # eine Viertelstunde auf 480 s parken.
+        self.scans_seen += 1
+        if self.scans_seen == 1:
+            return 0
 
         is_slow = scan_duration > self.SLOW_SCAN_S
         if is_slow:
@@ -1250,6 +1387,8 @@ class NomadEngine:
         self.fingerprinter = Fingerprinter()
         self.credential_monitor = CredentialMonitor()
         self.network_monitor = NetworkMonitor()
+        self.content_monitor = ImageContentMonitor(
+            watch_dirs=IMAGE_WATCH_DIRS, cache_path=IMAGE_CACHE_FILE)
         self.disk_monitor = DiskMonitor()
         self.alerter = Alerter(dry_run=dry_run)
         self.blocker = Blocker()
@@ -1274,14 +1413,17 @@ class NomadEngine:
         if degraded_level >= 2:
             credential_findings = []
             network_anomalies = []
+            content_findings = []
         else:
             credential_findings = self.credential_monitor.scan(snapshot.processes)
             network_anomalies = self.network_monitor.scan(snapshot.processes)
+            content_findings = self.content_monitor.scan(snapshot.processes)
 
         # Alert on all findings
         self.alerter.alert_drifters(drifters, migrations)
         self.alerter.alert_credentials(credential_findings)
         self.alerter.alert_network_anomalies(network_anomalies)
+        self.alerter.alert_content(content_findings)
 
         if self.auto_block and not self.dry_run:
             for d in drifters:
@@ -1294,6 +1436,7 @@ class NomadEngine:
                         self.blocker.stop_service(d.name, dry_run=False)
 
         self.tracker.save(snapshot)
+        rotate_logs([EVENT_LOG, ALERT_LOG])
 
         # Disk check after scan
         disk_info = self.disk_monitor.check()
@@ -1317,6 +1460,7 @@ class NomadEngine:
             "migrations": [asdict(m) for m in migrations],
             "credential_findings": [asdict(c) for c in credential_findings],
             "network_anomalies": [asdict(n) for n in network_anomalies],
+            "image_content_findings": [asdict(c) for c in content_findings],
             "new_containers": [c.name for c in changes["containers_new"]],
             "gone_containers": [c.name for c in changes["containers_gone"]],
             "new_services": [s.name for s in changes["services_new"]],

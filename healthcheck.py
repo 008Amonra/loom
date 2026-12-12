@@ -96,8 +96,8 @@ else:
     add("crit", "Chat Webhook", "n8n is down", "start n8n first")
 
 # ── Tunnel ──
-if pgrep("cloudflared tunnel run"):
-    tunnel_pid = run(["pgrep", "-f", "cloudflared tunnel run"])[1].split("\n")[0] if run(["pgrep", "-f", "cloudflared tunnel run"])[0] == 0 else "?"
+if pgrep("cloudflared.*run n8n-tunnel"):
+    tunnel_pid = run(["pgrep", "-f", "cloudflared.*run n8n-tunnel"])[1].split("\n")[0] if run(["pgrep", "-f", "cloudflared.*run n8n-tunnel"])[0] == 0 else "?"
     try:
         socket.getaddrinfo("agent-n8n.45dgof8.com", 443)
         dns_ok = True
@@ -111,7 +111,7 @@ if pgrep("cloudflared tunnel run"):
     else:
         add("warn", "Tunnel", f"DNS does not resolve", "check cloudflared tunnel status")
 else:
-    add("crit", "Tunnel", "cloudflared not running", "run: cloudflared tunnel run n8n-tunnel")
+    add("crit", "Tunnel", "cloudflared not running", "run: systemctl --user restart cloudflared-n8n.service")
 
 # ── Telegram ──
 rc, _, _ = run(["systemctl", "--user", "is-active", "telegram-listen"], timeout=5)

@@ -201,11 +201,18 @@ def cmd_watch(args):
         print(c(C_RED + C_BOLD, "\n  ⚠  BLOCK MODE ENGAGED — high-confidence drifters will be terminated."))
         print(c(C_DGRAY, "  ⚠  Use at your own risk. See LICENSE.\n"))
 
+    import nomad as _nomad
     engine = NomadEngine(dry_run=not args.block)
     print(BANNER)
     print()
     print(f"  {c(C_TEAL, '◆ MONITORING')}  scanning every {c(C_GREEN + C_BOLD, str(args.interval) + 's')}  {c(C_DGRAY, '(Ctrl+C to stop)')}")
     print(f"  {c(C_DGRAY, 'self-heal: slow scans → throttle → backoff → recovery')}")
+    # Eine Zeile, an der man im Journal sofort sieht, welcher Code laeuft.
+    # Nach jeder Aenderung an nomad.py muss die Zahl hier mitwandern.
+    _info = (f"engine {_nomad.__file__} | noise={len(_nomad.NOISE_PROCESS_NAMES)}"
+             f" | telegram={_nomad.TELEGRAM_HIGH_ONLY} cap={_nomad.TELEGRAM_DAILY_CAP}"
+             f" | dry_run={engine.dry_run}")
+    print(f"  {c(C_DGRAY, _info)}")
     print()
     engine.run_loop(interval=args.interval)
 

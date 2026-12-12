@@ -89,3 +89,40 @@ CREDENTIAL_ALERT_THRESHOLD = 3
 KNOWN_OUTBOUND_PORTS = {80, 443, 53, 8080, 8443}
 SUSPICIOUS_PORTS = {4444, 5555, 6666, 7777, 8888, 9999, 1234, 31337, 1337}
 NETWORK_ALERT_THRESHOLD = 5
+
+# 1234 ist der Standardport vieler Angriffswerkzeuge, hier aber der lokale
+# LLM-Server. Eine Verbindung zu einem verdaechtigen Port, die nur ueber
+# Loopback laeuft und von einem dieser Prozesse kommt, ist kein Abfluss.
+SUSPICIOUS_PORT_EXCEPTIONS = ["llama-server", "llama.cpp", "ollama"]
+
+# Migrationen von Hilfsprozessen sind Rauschen (10.000 pro Woche, fast alles
+# "sleep" aus den eigenen Skripten, dazu Firefox-Renderer). Ein Paar mit
+# gleichem Namen aus dieser Liste wird nicht als Migration gezaehlt. Der
+# Prozess-Schnappschuss und der Fingerprinter sehen diese Prozesse weiterhin,
+# es geht also nichts verloren, nur die Logzeile.
+NOISE_PROCESS_NAMES = {
+    "sleep", "curl", "wget", "head", "tail", "cut", "awk", "grep", "cat",
+    "date", "ss", "flock", "timeout", "pgrep", "test", "true", "nl", "sed",
+    "Web Content", "Isolated Web Content", "Isolated Web Co",
+    "Isolated Service", "Isolated Servic", "forkserver",
+}
+
+# Log-Rotation: nomad schreibt sonst unbegrenzt (206 MB nach vier Monaten).
+LOG_MAX_BYTES = 20 * 1024 * 1024
+LOG_KEEP_GENERATIONS = 2
+
+# Telegram: Migrationen und Drifter bleiben im Log. Nur echte Funde
+# (Credential-Zugriff, Bildinhalt) mit Risiko high/critical gehen aufs Handy,
+# hoechstens TELEGRAM_DAILY_CAP pro Tag.
+TELEGRAM_HIGH_ONLY = os.environ.get("NOMAD_TELEGRAM_HIGH_ONLY", "1") == "1"
+TELEGRAM_DAILY_CAP = int(os.environ.get("NOMAD_TELEGRAM_DAILY_CAP", "6"))
+
+# Image content monitoring: Bilder, die ein Agent in die Finger bekommt,
+# koennen Text tragen (Text-Chunks, Kommentare, niederwertige Bits).
+IMAGE_WATCH_DIRS = [
+    str(Path.home() / "Downloads"),
+    str(Path.home() / "Pictures"),
+    str(Path.home() / "Desktop"),
+    "/tmp/opencode",
+]
+IMAGE_CACHE_FILE = STATE_DIR / "image_cache.json"

@@ -7,6 +7,7 @@ and integrates with nomad's dashboard and alerting.
 """
 
 import json
+import os
 import re
 import subprocess
 import shutil
@@ -85,6 +86,17 @@ def run_check() -> dict:
 
 def run_verify() -> dict:
     """Run sec-toolkit.sh verify and parse into structured JSON."""
+    # verify braucht root. Im Dienst laeuft es als jace und startet sonst bei
+    # jedem Zyklus eine Passwortabfrage, die fehlschlaegt: das Journal fuellt
+    # sich mit pam_unix-Meldungen und die Pruefung findet trotzdem nicht statt.
+    if os.geteuid() != 0 and os.environ.get("NOMAD_SEC_VERIFY") != "1":
+        return {
+            "available": False,
+            "error": "verify braucht root, bitte von Hand: sudo bash sec-toolkit.sh verify",
+            "checks": {},
+            "score": 0,
+        }
+
     kit = find_sectoolkit()
     if not kit:
         return {"available": False, "error": "sec-toolkit.sh not found", "checks": {}, "score": 0}

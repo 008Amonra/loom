@@ -4,6 +4,8 @@
 
 nomad is a local drift detector that scans your machine for agent-like processes — things that spin up Docker containers, fire up systemd services, listen on ports, then disappear and reappear somewhere else. It fingerprints each entity, scores it for "drifter" behavior, detects migrations, and alerts you.
 
+> **Windows / Mac?** nomad currently targets Linux. If you'd use it on another OS, say so — the [demand poll](https://tools.45dgof8.com/nomad) tracks real interest over time before we invest in a port.
+
 ## Why
 
 Autonomous AI agents (AutoGPT, CrewAI, LangChain agents, custom bots) can:
