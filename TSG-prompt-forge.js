@@ -980,6 +980,7 @@ eyeContact: [
         const n = String(i + 1).padStart(2, "0");
         return `assets/promptforge-${n}.${i < 6 ? "jpg" : "webp"}`;
       });
+      art.push("assets/finally_a_man.jpeg", "assets/another_man.jpeg");
       let artIndex = 0;
       const artImg = document.createElement("img");
       artImg.src = art[0];
