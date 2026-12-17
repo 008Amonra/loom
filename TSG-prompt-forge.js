@@ -383,7 +383,7 @@ eyeContact: [
     // merged: old + new negatives
     negative: [
       "blurry","low-res","low quality","grainy","washed out colors",
-      "bad anatomy","distorted anatomy","extra fingers","mangled hands","twisted limbs",
+      "bad anatomy","distorted anatomy","extra fingers","6-fingered hands","mangled hands","twisted limbs",
       "text","watermark","logo",
       "oversaturated","flat lighting","chaotic background",
       "bad proportions","tiling","jpeg artifacts"
@@ -675,7 +675,7 @@ eyeContact: [
 
     negative: [
       "blurry","low-res","low quality","grainy","washed out colors",
-      "bad anatomy","distorted anatomy","extra fingers","mangled hands","twisted limbs",
+      "bad anatomy","distorted anatomy","extra fingers","6-fingered hands","mangled hands","twisted limbs",
       "text","watermark","logo",
       "oversaturated","flat lighting","chaotic background",
       "bad proportions","tiling","jpeg artifacts"
@@ -831,12 +831,6 @@ eyeContact: [
           <input type="checkbox" id="pf-filter-neutral" style="cursor:pointer;"> Neutral filter
         </label>
         <label style="display:flex;align-items:center;gap:4px;">
-          <input type="checkbox" id="pf-filter-slang" style="cursor:pointer;" disabled> Slang (n/a)
-        </label>
-        <label style="display:flex;align-items:center;gap:4px;">
-          <input type="checkbox" id="pf-filter-glow" style="cursor:pointer;" disabled> Glow (n/a)
-        </label>
-        <label style="display:flex;align-items:center;gap:4px;">
           <input type="checkbox" id="pf-custom-switch" style="cursor:pointer;"> Custom filter
         </label>
       </div>
@@ -945,7 +939,21 @@ eyeContact: [
         <textarea id="pf-negative" rows="4" readonly></textarea>
       </div>
 
+      <div class="pf-block">
+        <div class="pf-block-head">
+          <span>Combined prompt</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="pf-copy" id="pf-combined-add-image">+ Image</button>
+            <button type="button" class="pf-copy" id="pf-combined-add-cf">+ Creator Battery</button>
+            <button type="button" class="pf-copy" id="pf-combined-copy">📋 Copy</button>
+            <button type="button" class="pf-copy" id="pf-combined-clear">Clear</button>
+          </div>
+        </div>
+        <textarea id="pf-combined" rows="5" placeholder="Mix prompts here. Use + Image / + Creator Battery to append."></textarea>
+      </div>
+
       <div class="pf-actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <label for="pf-target" style="font-size:0.9rem;font-weight:600;">Use this generator</label>
         <select id="pf-target" class="pf-mini" style="min-width:160px;">
           <option value="perchance" selected>Perchance AI Text to Image Pro</option>
           <option value="nightcafe">NightCafe Studio</option>
@@ -959,7 +967,7 @@ eyeContact: [
         <button type="button" id="pf-send" class="pf-nc-btn">Copy & open</button>
       </div>
 
-      <p class="pf-hint">
+      <p class="pf-hint" id="pf-perchance-tip">
         Tip: Perchance AI Text to Image Pro is selected by default. "Copy & open" copies the prompt and opens Perchance in a new tab.
         You can tweak words after generation for even finer control.
       </p>
@@ -1017,8 +1025,6 @@ eyeContact: [
 
     // Apply filters ONLY to generated PF text (never user text)
     corePrompt = applyNeutralFilter(corePrompt);
-    corePrompt = applySlangFilter(corePrompt); // no-op currently
-    corePrompt = applyGlowFilter(corePrompt);  // no-op currently
     corePrompt = applyCustomFilter(corePrompt);
 
     const userTextEl = $("pf-usertext");
@@ -1094,7 +1100,7 @@ eyeContact: [
     }
 
     // Language filter toggles
-    ["pf-filter-neutral", "pf-filter-slang", "pf-filter-glow", "pf-custom-switch"].forEach(id => {
+    ["pf-filter-neutral", "pf-custom-switch"].forEach(id => {
       const el = $(id);
       if (!el) return;
 
@@ -1202,6 +1208,33 @@ if (neutralSwitch) {
         }
       });
     });
+
+    // Destination tip visibility
+    const pfTarget = $("pf-target");
+    const pfTip = $("pf-perchance-tip");
+    const syncPfTip = () => { if (pfTip) pfTip.style.display = (pfTarget && pfTarget.value === "perchance") ? "" : "none"; };
+    if (pfTarget) { pfTarget.addEventListener("change", syncPfTip); syncPfTip(); }
+
+    // Combined prompt helpers
+    const combined = $("pf-combined");
+    const appendCombined = (text) => {
+      if (!combined || !text) return;
+      const cur = combined.value.trim();
+      combined.value = cur ? (cur + "\n\n" + text.trim()) : text.trim();
+    };
+    const addImg = $("pf-combined-add-image");
+    if (addImg) addImg.addEventListener("click", () => appendCombined($("pf-prompt")?.value || ""));
+    const addCf = $("pf-combined-add-cf");
+    if (addCf) addCf.addEventListener("click", () => appendCombined($("cf-prompt")?.value || ""));
+    const copyCombined = $("pf-combined-copy");
+    if (copyCombined) copyCombined.addEventListener("click", async () => {
+      const txt = combined ? combined.value.trim() : "";
+      if (!txt) return;
+      try { await navigator.clipboard.writeText(txt); showToast("Combined prompt copied."); }
+      catch { showToast("Copy failed - please copy manually."); }
+    });
+    const clearCombined = $("pf-combined-clear");
+    if (clearCombined) clearCombined.addEventListener("click", () => { if (combined) combined.value = ""; });
 
     // SEND button (multi-target + copy)
     const sendBtn = $("pf-send");
@@ -1320,6 +1353,7 @@ if (neutralSwitch) {
       </div>
 
       <div class="pf-actions" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <label for="cf-target" style="font-size:0.9rem;font-weight:600;">Use this generator</label>
         <select id="cf-target" class="pf-mini" style="min-width:160px;">
           <option value="perchance" selected>Perchance AI Text to Image Pro</option>
           <option value="nightcafe">NightCafe Studio</option>
@@ -1333,7 +1367,7 @@ if (neutralSwitch) {
         <button type="button" id="cf-send" class="pf-nc-btn">Copy & open</button>
       </div>
 
-      <p class="pf-hint">
+      <p class="pf-hint" id="cf-perchance-tip">
         Tip: pick a character, a place, an ability, a style, a time and a goal. The dice gives you a new combination.
       </p>
     `;
@@ -1440,6 +1474,12 @@ if (neutralSwitch) {
         }
       });
     });
+
+    // Destination tip visibility
+    const cfTarget = $("cf-target");
+    const cfTip = $("cf-perchance-tip");
+    const syncCfTip = () => { if (cfTip) cfTip.style.display = (cfTarget && cfTarget.value === "perchance") ? "" : "none"; };
+    if (cfTarget) { cfTarget.addEventListener("change", syncCfTip); syncCfTip(); }
 
     // SEND button
     const sendBtn = $("cf-send");

@@ -87,6 +87,13 @@
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
     }
 
+    .tsg-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .tsg-tip {
       flex: 0 0 auto;
       display: inline-flex;
@@ -107,6 +114,39 @@
       background: #005c99;
     }
 
+    .tsg-install {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: #111827;
+      color: #e5e7eb;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tsg-install:hover,
+    .tsg-install:focus-visible {
+      background: #1f2937;
+      border-color: #38bdf8;
+    }
+
+    .tsg-install[hidden] {
+      display: none !important;
+    }
+
+    .tsg-install-hint {
+      margin: 0;
+      font-size: 12px;
+      color: #9ca3af;
+      min-height: 1.2em;
+      text-align: center;
+    }
     @media (max-width: 640px) {
       .tsg-header {
         gap: 10px;
@@ -143,9 +183,13 @@
         <p class="tsg-sub">Advanced AI Prompt Builder for Creative Workflows</p>
       </div>
     </div>
-    <a class="tsg-tip" href="https://paypal.me/45dgof8" target="_blank" rel="noopener">
-      <span aria-hidden="true">&#128153;</span> Leave a Tip
-    </a>
+    <div class="tsg-actions">
+      <a class="tsg-tip" href="https://paypal.me/45dgof8" target="_blank" rel="noopener">
+        <span aria-hidden="true">&#128153;</span> Leave a Tip
+      </a>
+      <button id="installAppBtn" class="tsg-install" type="button">Install app</button>
+    </div>
+    <p id="installAppHint" class="tsg-install-hint" aria-live="polite"></p>
   </header>
 
   <!-- ================= MAIN GRID WRAPPER ================= -->
@@ -335,6 +379,70 @@
 
   <!-- ================= EXTERNAL JS ENGINE ================= -->
   <script src="TSG-prompt-forge.js?v=6"></script>
+
+  <!-- ================= APP INSTALL ================= -->
+  <script>
+    (function () {
+      const btn = document.getElementById("installAppBtn");
+      const hint = document.getElementById("installAppHint");
+      if (!btn) return;
+
+      const isInstalled = () => {
+        const mm = (q) => window.matchMedia(q).matches;
+        return mm("(display-mode: standalone)") || mm("(display-mode: fullscreen)") || mm("(display-mode: minimal-ui)") || window.navigator.standalone === true;
+      };
+
+      const setInstalled = () => {
+        btn.hidden = true;
+        btn.disabled = true;
+        if (hint) hint.textContent = "App is already installed.";
+      };
+
+      if (isInstalled()) {
+        setInstalled();
+        return;
+      }
+
+      let installEvent = null;
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installEvent = event;
+        btn.hidden = false;
+        btn.disabled = false;
+        if (hint) hint.textContent = "";
+      });
+
+      btn.addEventListener("click", async () => {
+        if (installEvent) {
+          installEvent.prompt();
+          try {
+            const choice = await installEvent.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              if (hint) hint.textContent = "Installing...";
+            } else {
+              if (hint) hint.textContent = "Install canceled. You can try again anytime.";
+            }
+          } catch (e) {
+            // ignore
+          }
+          installEvent = null;
+          return;
+        }
+
+        const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (isiOS) {
+          if (hint) hint.textContent = "On iPhone/iPad: tap Share, then \"Add to Home Screen\".";
+        } else {
+          if (hint) hint.textContent = "Use your browser menu to install this app (Install app / Add to Home screen).";
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installEvent = null;
+        setInstalled();
+      });
+    })();
+  </script>
 
   <!-- ================= SERVICE WORKER ================= -->
   <script>
