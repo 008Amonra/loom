@@ -981,6 +981,10 @@ eyeContact: [
         return `assets/promptforge-${n}.${i < 6 ? "jpg" : "webp"}`;
       });
       art.push("assets/finally_a_man.jpeg", "assets/another_man.jpeg");
+      for (let i = art.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [art[i], art[j]] = [art[j], art[i]];
+      }
       let artIndex = 0;
       const artImg = document.createElement("img");
       artImg.src = art[0];
@@ -995,7 +999,7 @@ eyeContact: [
       setInterval(() => {
         artIndex = (artIndex + 1) % art.length;
         artImg.src = art[artIndex];
-      }, 15000);
+      }, 10000);
     }
 
     ensureToast();
