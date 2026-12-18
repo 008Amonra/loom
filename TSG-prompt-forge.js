@@ -980,7 +980,7 @@ eyeContact: [
         const n = String(i + 1).padStart(2, "0");
         return `assets/promptforge-${n}.${i < 6 ? "jpg" : "webp"}`;
       });
-      art.push("assets/finally_a_man.jpeg", "assets/another_man.jpeg", "assets/man_beach.jpeg");
+      art.push("assets/finally_a_man.jpeg", "assets/another_man.jpeg", "assets/man_beach.jpeg", "assets/mimo_alien.jpeg", "assets/low_drive.jpeg", "assets/hover_ei.jpeg", "assets/special_face.jpeg", "assets/give_receive.jpeg");
       for (let i = art.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [art[i], art[j]] = [art[j], art[i]];
