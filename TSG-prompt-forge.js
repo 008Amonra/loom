@@ -999,7 +999,7 @@ eyeContact: [
       setInterval(() => {
         artIndex = (artIndex + 1) % art.length;
         artImg.src = art[artIndex];
-      }, 10000);
+      }, 15000);
     }
 
     ensureToast();
